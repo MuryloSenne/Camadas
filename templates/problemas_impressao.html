@@ -7,22 +7,22 @@
   <title>Guia Prático de Impressão 3D — Anycubic Kobra X &amp; Calculadora</title>
   <style>
     :root {
-      --bg: #f4f6f5;
-      --surface: #ffffff;
-      --ink: #1c2326;
-      --muted: #556268;
-      --line: #d6dedb;
-      --accent: #18262b;
-      --problem: #b42318;
-      --problem-bg: #fff6f5;
-      --fix: #0d6b62;
-      --fix-bg: #f1f9f8;
-      --pla: #0b5d8f;
-      --pla-bg: #eff7fc;
-      --petg: #8a4308;
-      --petg-bg: #fdf5ee;
-      --warn: #9a3412;
-      --warn-bg: #fff7ed;
+      --bg: #0a0e16;
+      --surface: #131a29;
+      --ink: #e9eef7;
+      --muted: #93a1b8;
+      --line: rgba(255, 255, 255, 0.10);
+      --accent: #172033;
+      --problem: #f87171;
+      --problem-bg: rgba(248, 113, 113, 0.11);
+      --fix: #34d399;
+      --fix-bg: rgba(52, 211, 153, 0.11);
+      --pla: #60a5fa;
+      --pla-bg: rgba(96, 165, 250, 0.12);
+      --petg: #fbbf24;
+      --petg-bg: rgba(251, 191, 36, 0.11);
+      --warn: #ffb877;
+      --warn-bg: rgba(255, 122, 24, 0.12);
     }
 
     * {
@@ -31,11 +31,19 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background:
+        radial-gradient(1000px 560px at 12% -12%, rgba(255, 122, 24, 0.12) 0%, transparent 60%),
+        radial-gradient(900px 520px at 100% 0%, rgba(56, 132, 255, 0.10) 0%, transparent 55%),
+        var(--bg);
       color: var(--ink);
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
+
+    h1, h2, h3 { font-family: "Sora", "Inter", "Segoe UI", system-ui, sans-serif; }
+
+    ::selection { background: rgba(52, 211, 153, 0.3); color: #fff; }
 
     .wrap {
       max-width: 1160px;
@@ -43,10 +51,13 @@
     }
 
     header {
-      background: var(--accent);
+      background:
+        linear-gradient(140deg, rgba(52, 211, 153, 0.16), rgba(255, 122, 24, 0.10) 55%, transparent),
+        var(--accent);
       color: #f2f5f3;
-      padding: 28px 20px 22px;
+      padding: 30px 20px 24px;
       border-bottom: 3px solid var(--fix);
+      box-shadow: 0 30px 60px -50px rgba(0, 0, 0, 1);
     }
 
     header h1 {
@@ -90,7 +101,7 @@
     .tab-btn[aria-selected="true"] {
       background: var(--fix);
       border-color: #5fd0c3;
-      color: #ffffff;
+      color: #06281f;
     }
 
     .tools {
@@ -105,11 +116,20 @@
       flex: 1 1 300px;
       padding: 10px 14px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 6px;
-      background: #ffffff;
-      color: var(--ink);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef2f5;
       font: inherit;
       font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .tools input::placeholder { color: #8d9aa6; }
+
+    .tools input:focus {
+      border-color: var(--fix);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
     }
 
     .count-badge {
@@ -288,12 +308,12 @@
 
     .mat-pla .mat-badge {
       background: var(--pla);
-      color: #fff;
+      color: #061526;
     }
 
     .mat-petg .mat-badge {
       background: var(--petg);
-      color: #fff;
+      color: #2a1d02;
     }
 
     .photo {
@@ -469,7 +489,7 @@
 
     .cat-btn.active {
       background: var(--fix);
-      color: #ffffff;
+      color: #06281f;
       border-color: var(--fix);
     }
 
@@ -751,11 +771,14 @@
     }
 
     .hero-price-box {
-      background: var(--accent);
+      background:
+        linear-gradient(150deg, rgba(52, 211, 153, 0.18), rgba(255, 122, 24, 0.08) 55%, transparent),
+        var(--accent);
       color: #f2f5f3;
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 20px 22px;
       border: 1px solid var(--line);
+      box-shadow: 0 26px 50px -40px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .hero-price-box .lbl {
@@ -889,19 +912,21 @@
       appearance: none;
       border: 1px solid var(--fix);
       background: var(--fix);
-      color: #ffffff;
+      color: #06281f;
       padding: 10px 14px;
-      border-radius: 6px;
+      border-radius: 8px;
       font: inherit;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       flex: 1 1 auto;
       text-align: center;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
     .btn-action:hover {
-      opacity: 0.92;
+      filter: brightness(1.08);
+      transform: translateY(-1px);
     }
 
     .btn-secondary {
@@ -935,15 +960,114 @@
       }
     }
 
+    /* ---------- barra de navegação ---------- */
+    .topo-guia {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px clamp(16px, 4vw, 40px);
+      background: rgba(10, 14, 22, 0.78);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    .topo-marca {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+    }
+
+    .topo-marca-ic {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ff7a18, #ffb347);
+      color: #1a0f04;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px -6px rgba(255, 122, 24, 0.85);
+    }
+
+    .topo-links { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .topo-link {
+      color: #93a1b8;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .topo-link:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+
+    .topo-link.ativo {
+      color: #1a0f04;
+      background: linear-gradient(135deg, #ff7a18, #ffb347);
+      font-weight: 700;
+      box-shadow: 0 6px 18px -8px rgba(255, 122, 24, 0.9);
+    }
+
+    /* ---------- campos ---------- */
+    .calc-input:focus,
+    .calc-select:focus,
+    .prod-search-row input:focus {
+      outline: none;
+      border-color: var(--fix);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+    }
+
+    select option { background: #131a29; color: var(--ink); }
+
+    /* ---------- impressão ---------- */
     @media print {
-      header {
-        background: none;
-        color: #000;
-        padding: 0 0 16px;
+      :root {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --ink: #111111;
+        --muted: #444444;
+        --line: #cccccc;
+        --accent: #f1f1f1;
+        --problem: #b42318;
+        --problem-bg: #fff6f5;
+        --fix: #0d6b62;
+        --fix-bg: #f1f9f8;
+        --pla: #0b5d8f;
+        --pla-bg: #eff7fc;
+        --petg: #8a4308;
+        --petg-bg: #fdf5ee;
+        --warn: #9a3412;
+        --warn-bg: #fff7ed;
       }
 
-      header p {
-        color: #333;
+      body { background: #fff !important; }
+
+      header {
+        background: none !important;
+        color: #000 !important;
+        padding: 0 0 16px;
+        box-shadow: none !important;
+      }
+
+      header p { color: #333; }
+      .topo-guia { display: none; }
+      th, .hero-price-box, .btn-action, .cat-btn.active, .tab-btn[aria-selected="true"] {
+        color: #111 !important;
       }
 
       .tabs,
@@ -970,9 +1094,9 @@
 </head>
 
 <body>
-  <nav style="background:#ffffff;border-bottom:1px solid #dedbd2;padding:12px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:'Inter','Segoe UI',system-ui,sans-serif;">
-    <a href="{{ url_for('apresentacao') }}" style="color:#181a1f;text-decoration:none;font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:10px;letter-spacing:-0.02em;">
-      <span style="width:28px;height:28px;border-radius:7px;background:#181a1f;color:#fff;display:inline-flex;align-items:center;justify-content:center;">
+  <nav class="topo-guia">
+    <a href="{{ url_for('apresentacao') }}" class="topo-marca">
+      <span class="topo-marca-ic" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M2 4.5L8 2L14 4.5L8 7L2 4.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
           <path d="M2 8L8 10.5L14 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -981,12 +1105,12 @@
       </span>
       Camadas
     </a>
-    <div style="display:flex;gap:4px;flex-wrap:wrap;">
-      <a href="{{ url_for('apresentacao') }}" style="color:#5c616b;text-decoration:none;padding:7px 13px;border-radius:7px;font-size:0.88rem;font-weight:500;">Início</a>
-      <a href="{{ url_for('pagina_calculadora') }}" style="color:#5c616b;text-decoration:none;padding:7px 13px;border-radius:7px;font-size:0.88rem;font-weight:500;">Calculadora</a>
-      <a href="{{ url_for('pagina_guia_materiais') }}" style="color:#5c616b;text-decoration:none;padding:7px 13px;border-radius:7px;font-size:0.88rem;font-weight:500;">Guia de Materiais</a>
-      <a href="{{ url_for('pagina_problemas') }}" style="color:#c84b11;background:#fdf1eb;font-weight:600;text-decoration:none;padding:7px 13px;border-radius:7px;font-size:0.88rem;">Problemas &amp; Kobra X</a>
-      <a href="{{ url_for('pagina_links') }}" style="color:#5c616b;text-decoration:none;padding:7px 13px;border-radius:7px;font-size:0.88rem;font-weight:500;">Links Úteis</a>
+    <div class="topo-links">
+      <a href="{{ url_for('apresentacao') }}" class="topo-link">Início</a>
+      <a href="{{ url_for('pagina_calculadora') }}" class="topo-link">Calculadora</a>
+      <a href="{{ url_for('pagina_guia_materiais') }}" class="topo-link">Guia de Materiais</a>
+      <a href="{{ url_for('pagina_problemas') }}" class="topo-link ativo">Problemas &amp; Kobra X</a>
+      <a href="{{ url_for('pagina_links') }}" class="topo-link">Links Úteis</a>
     </div>
   </nav>
 

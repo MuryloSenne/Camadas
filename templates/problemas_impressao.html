@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia Prático de Impressão 3D — Anycubic Kobra X &amp; Calculadora</title>
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --ink: #1c2326;
+      --muted: #556268;
+      --line: #d6dedb;
+      --accent: #18262b;
+      --problem: #b42318;
+      --problem-bg: #fff6f5;
+      --fix: #0d6b62;
+      --fix-bg: #f1f9f8;
+      --pla: #0b5d8f;
+      --pla-bg: #eff7fc;
+      --petg: #8a4308;
+      --petg-bg: #fdf5ee;
+      --warn: #9a3412;
+      --warn-bg: #fff7ed;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--accent);
+      color: #f2f5f3;
+      padding: 28px 20px 22px;
+      border-bottom: 3px solid var(--fix);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3.5vw, 34px);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 0 0 18px;
+      color: #c9d4d1;
+      font-size: 16px;
+      max-width: 820px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e8ecea;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--fix);
+      border-color: #5fd0c3;
+      color: #ffffff;
+    }
+
+    .tools {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tools input {
+      flex: 1 1 300px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+    }
+
+    .count-badge {
+      font-size: 14px;
+      font-weight: 600;
+      color: #c9d4d1;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    main {
+      padding: 24px 20px 60px;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 18px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .media-pair {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+      align-items: stretch;
+      margin: 0 0 14px;
+    }
+
+    .real-photo {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: block;
+    }
+
+    .art {
+      display: block;
+      width: 120px;
+      height: 150px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+    }
+
+    .art .bed {
+      stroke: var(--muted);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .art .p {
+      fill: var(--muted);
+      fill-opacity: .3;
+      stroke: var(--ink);
+      stroke-width: 1.2;
+    }
+
+    .art .o {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.2;
+    }
+
+    .art .x {
+      fill: none;
+      stroke: var(--problem);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .art .d {
+      fill: none;
+      stroke: var(--problem);
+      stroke-width: 1.6;
+      stroke-dasharray: 4 3;
+    }
+
+    .art .f {
+      fill: var(--problem);
+    }
+
+    .problem,
+    .solution {
+      padding: 20px 22px;
+    }
+
+    .problem {
+      background: var(--problem-bg);
+      border-right: 4px solid var(--problem);
+    }
+
+    .solution {
+      background: var(--fix-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      line-height: 1.25;
+    }
+
+    .item h2 span {
+      color: var(--problem);
+      margin-right: 6px;
+    }
+
+    .item h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--fix);
+    }
+
+    .item p {
+      margin: 0 0 10px;
+    }
+
+    .mat-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mat-box {
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 15px;
+      line-height: 1.45;
+      border-left: 4px solid transparent;
+    }
+
+    .mat-pla {
+      background: var(--pla-bg);
+      border-left-color: var(--pla);
+    }
+
+    .mat-petg {
+      background: var(--petg-bg);
+      border-left-color: var(--petg);
+    }
+
+    .mat-badge {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-right: 6px;
+    }
+
+    .mat-pla .mat-badge {
+      background: var(--pla);
+      color: #fff;
+    }
+
+    .mat-petg .mat-badge {
+      background: var(--petg);
+      color: #fff;
+    }
+
+    .photo {
+      display: inline-block;
+      padding: 6px 12px;
+      border: 1px solid var(--problem);
+      border-radius: 4px;
+      color: var(--problem);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .photo:hover {
+      background: var(--problem);
+      color: var(--surface);
+    }
+
+    .photo-fix {
+      display: inline-block;
+      padding: 6px 11px;
+      border: 1px solid var(--fix);
+      border-radius: 4px;
+      color: var(--fix);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      align-self: flex-start;
+      margin-top: auto;
+    }
+
+    .photo-fix:hover {
+      background: var(--fix);
+      color: var(--surface);
+    }
+
+    .empty {
+      display: none;
+      padding: 32px 0;
+      color: var(--muted);
+    }
+
+    /* Estilos da Aba Kobra X */
+    .kobra-header-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+
+    .kobra-header-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: var(--fix);
+    }
+
+    .specs-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .spec-pill {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .spec-pill strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .section-title {
+      margin: 28px 0 14px;
+      font-size: 21px;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 6px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--accent);
+      color: #f2f5f3;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Filtros de Produtos */
+    .prod-controls {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prod-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .prod-search-row input {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+    }
+
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--fix);
+    }
+
+    .cat-btn.active {
+      background: var(--fix);
+      color: #ffffff;
+      border-color: var(--fix);
+    }
+
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
+      gap: 18px;
+    }
+
+    .prod-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prod-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .prod-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .prod-cat-chip {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(28, 35, 38, 0.85);
+      color: #f2f5f3;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .prod-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .prod-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .prod-card h3 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .tag-mat {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .tag-pla {
+      background: var(--pla-bg);
+      color: var(--pla);
+      border: 1px solid var(--pla);
+    }
+
+    .tag-petg {
+      background: var(--petg-bg);
+      color: var(--petg);
+      border: 1px solid var(--petg);
+    }
+
+    .tag-tpu {
+      background: var(--fix-bg);
+      color: var(--fix);
+      border: 1px solid var(--fix);
+    }
+
+    .prod-params {
+      list-style: none;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 6px;
+      font-size: 14px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .prod-tip {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* Estilos da Aba 3: Calculadora de Custos 3D */
+    .calc-presets {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .preset-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-top-row label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--fix);
+    }
+
+    .preset-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--fix-bg);
+      color: var(--fix);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--fix);
+    }
+
+    .preset-controls-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .preset-lock-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .preset-lock-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--fix);
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .preset-controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .calc-forms {
+      display: grid;
+      gap: 16px;
+    }
+
+    .calc-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .calc-card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: var(--fix);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calc-card h3 small {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mode-banner {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .mode-banner select {
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .calc-input,
+    .calc-select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .calc-results {
+      position: sticky;
+      top: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-price-box {
+      background: var(--accent);
+      color: #f2f5f3;
+      border-radius: 8px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+    }
+
+    .hero-price-box .lbl {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #c4d0cd;
+      font-weight: 700;
+    }
+
+    .hero-price-val {
+      font-size: clamp(30px, 4vw, 40px);
+      font-weight: 800;
+      color: #5fd0c3;
+      line-height: 1.15;
+      margin: 4px 0 12px;
+    }
+
+    .hero-subgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 12px;
+      font-size: 14px;
+    }
+
+    .hero-subgrid div strong {
+      display: block;
+      font-size: 17px;
+      color: #ffffff;
+    }
+
+    .hero-subgrid div span {
+      color: #c4d0cd;
+      font-size: 12.5px;
+    }
+
+    .cost-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+      margin: 10px 0 12px;
+      border: 1px solid var(--line);
+    }
+
+    .cost-bar div {
+      height: 100%;
+      transition: width 0.2s;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .breakdown-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+      font-size: 14.5px;
+    }
+
+    .breakdown-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 5px;
+      gap: 8px;
+    }
+
+    .breakdown-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .breakdown-total {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--problem);
+      background: var(--problem-bg);
+      padding: 8px 10px;
+      border-radius: 5px;
+      margin-top: 4px;
+    }
+
+    .alert-box {
+      padding: 11px 13px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-left: 4px solid var(--warn);
+      font-weight: 600;
+    }
+
+    .alert-ok {
+      background: var(--fix-bg);
+      color: var(--fix);
+      border-left-color: var(--fix);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-action {
+      appearance: none;
+      border: 1px solid var(--fix);
+      background: var(--fix);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .btn-action:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    @media (max-width: 860px) {
+      .calc-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .calc-results {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .item {
+        grid-template-columns: 1fr;
+      }
+
+      .problem {
+        border-right: 0;
+        border-bottom: 4px solid var(--problem);
+      }
+
+      .media-pair {
+        grid-template-columns: 1fr 105px;
+      }
+    }
+
+    @media print {
+      header {
+        background: none;
+        color: #000;
+        padding: 0 0 16px;
+      }
+
+      header p {
+        color: #333;
+      }
+
+      .tabs,
+      .tools,
+      .photo,
+      .photo-fix,
+      .prod-controls,
+      .calc-presets,
+      .btn-row {
+        display: none;
+      }
+
+      .tab-panel {
+        display: block !important;
+      }
+
+      .item,
+      .prod-card,
+      .calc-card {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav style="background:#0d1017;border-bottom:1px solid #2b3446;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:'Segoe UI',system-ui,sans-serif;">
+    <a href="{{ url_for('apresentacao') }}" style="color:#e8edf6;text-decoration:none;font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px;">
+      <span style="color:#ff7a18;font-size:1.3rem;">◍</span> Filamentos 3D
+    </a>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="{{ url_for('apresentacao') }}" style="color:#94a3b8;text-decoration:none;padding:7px 12px;border-radius:999px;font-size:0.88rem;">🏠 Início</a>
+      <a href="{{ url_for('pagina_calculadora') }}" style="color:#94a3b8;text-decoration:none;padding:7px 12px;border-radius:999px;font-size:0.88rem;">🧮 Calculadora &amp; Venda</a>
+      <a href="{{ url_for('pagina_guia_materiais') }}" style="color:#94a3b8;text-decoration:none;padding:7px 12px;border-radius:999px;font-size:0.88rem;">📖 Guia de Materiais</a>
+      <a href="{{ url_for('pagina_problemas') }}" style="color:#1a1206;background:linear-gradient(135deg,#ff7a18,#ffb347);font-weight:600;text-decoration:none;padding:7px 12px;border-radius:999px;font-size:0.88rem;">🛠️ Problemas &amp; Kobra X</a>
+      <a href="{{ url_for('pagina_links') }}" style="color:#94a3b8;text-decoration:none;padding:7px 12px;border-radius:999px;font-size:0.88rem;">🔗 Links Úteis</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <h1>Guia Prático de Impressão 3D</h1>
+      <p>
+        Fotos reais e esquemas dos 30 principais defeitos com soluções para PLA e PETG,
+        <strong>36 receitas prontas</strong> para a <strong>Anycubic Kobra X</strong> e
+        <strong>Calculadora Profissional com 110 Cenários Reais</strong>.
+      </p>
+
+      <nav class="tabs" role="tablist" aria-label="Seções do guia">
+        <button class="tab-btn" role="tab" id="tab-defeitos" aria-selected="true" aria-controls="panel-defeitos">
+          30 Problemas e Soluções
+        </button>
+        <button class="tab-btn" role="tab" id="tab-kobra" aria-selected="false" aria-controls="panel-kobra">
+          Anycubic Kobra X + 36 Produtos
+        </button>
+        <button class="tab-btn" role="tab" id="tab-calc" aria-selected="false" aria-controls="panel-calc">
+          Calculadora de Custos (110 Cenários)
+        </button>
+      </nav>
+
+      <div class="tools" id="barra-busca">
+        <input id="busca" type="search"
+          placeholder="Buscar defeito, solução, PLA ou PETG (ex.: empenamento, PETG, retração)"
+          aria-label="Buscar defeito ou solução">
+        <span id="count" class="count-badge"></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- ABA 1: 30 PROBLEMAS COM FOTOS REAIS -->
+      <section id="panel-defeitos" class="tab-panel" role="tabpanel" aria-labelledby="tab-defeitos">
+        <ol id="lista"></ol>
+        <p class="empty" id="vazio">Nenhum defeito encontrado. Tente outra palavra.</p>
+      </section>
+
+      <!-- ABA 2: MELHORES CONFIGURAÇÕES KOBRA X + 36 EXEMPLOS DE PRODUTOS -->
+      <section id="panel-kobra" class="tab-panel" role="tabpanel" aria-labelledby="tab-kobra" hidden>
+        <div class="kobra-header-card">
+          <h2>Melhores Configurações — Anycubic Kobra X (Anycubic Slicer Next / Orca)</h2>
+          <p>
+            A <strong>Kobra X</strong> combina extrusora Direct Drive com corte a apenas <strong>10 mm do bico</strong>
+            (reduzindo ~80% do desperdício de purga no ACE Gen 2), bico padrão de <strong>aço endurecido 0,4
+              mm</strong>,
+            nivelamento automático <strong>LeviQ 3.0</strong>, Input Shaping e suporte nativo a impressão multimaterial
+            (incluindo <strong>PLA + TPU</strong> na mesma peça). Para máxima qualidade sem colisões, prefira
+            preenchimento
+            <strong>Gyroid ou Cubic</strong> (evite Rectilinear em alta velocidade) a <strong>200–300 mm/s</strong>.
+          </p>
+          <div class="specs-bar">
+            <div class="spec-pill"><strong>Volume Útil</strong>260 × 260 × 260 mm</div>
+            <div class="spec-pill"><strong>Extrusora / Bico</strong>Direct Drive · Aço 0,4 mm</div>
+            <div class="spec-pill"><strong>Temp. Máxima</strong>Bico 300 °C · Mesa PEI 100 °C</div>
+            <div class="spec-pill"><strong>Retração (Direct Drive)</strong>0,6 – 1,2 mm @ 35–45 mm/s</div>
+          </div>
+        </div>
+
+        <h3 class="section-title">1. Perfis Base por Filamento na Kobra X</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parâmetro (Slicer)</th>
+                <th>PLA / PLA+ (Alta Velocidade)</th>
+                <th>PETG</th>
+                <th>PLA-CF / PETG-CF (Fibra)</th>
+                <th>TPU 95A (Flexível)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Temperatura do Bico</strong></td>
+                <td>215 – 225 °C (1ª cam.: 225 °C)</td>
+                <td>235 – 245 °C (1ª cam.: 245 °C)</td>
+                <td>230 – 250 °C (bico aço já incluso)</td>
+                <td>225 – 235 °C</td>
+              </tr>
+              <tr>
+                <td><strong>Temperatura da Mesa PEI</strong></td>
+                <td>60 °C</td>
+                <td>75 – 85 °C</td>
+                <td>60 °C (PLA) / 80 °C (PETG)</td>
+                <td>40 – 50 °C (usar cola bastão)</td>
+              </tr>
+              <tr>
+                <td><strong>Velocidade Paredes Ext. / Int.</strong></td>
+                <td>150–200 / 250–300 mm/s</td>
+                <td>100–140 / 180–220 mm/s</td>
+                <td>120–160 / 200–240 mm/s</td>
+                <td>35 – 50 mm/s (constante)</td>
+              </tr>
+              <tr>
+                <td><strong>Aceleração Recomendada</strong></td>
+                <td>8.000 – 10.000 mm/s²</td>
+                <td>5.000 – 7.000 mm/s²</td>
+                <td>6.000 – 8.000 mm/s²</td>
+                <td>2.500 – 3.500 mm/s²</td>
+              </tr>
+              <tr>
+                <td><strong>Retração (Direct Drive)</strong></td>
+                <td>0,8 mm @ 40 mm/s</td>
+                <td>1,0 – 1,2 mm @ 35 mm/s</td>
+                <td>0,8 – 1,0 mm @ 40 mm/s</td>
+                <td>0,4 – 0,6 mm @ 25 mm/s</td>
+              </tr>
+              <tr>
+                <td><strong>Ventoinha de Peça (Cooling)</strong></td>
+                <td>100% após camada 2</td>
+                <td>20 – 40% (0% nas 3 primeiras)</td>
+                <td>60% (PLA-CF) / 30% (PETG-CF)</td>
+                <td>30 – 50%</td>
+              </tr>
+              <tr>
+                <td><strong>Fluxo (Flow Ratio)</strong></td>
+                <td>0,98</td>
+                <td>0,95 – 0,97 (evita acúmulo no bico)</td>
+                <td>0,96 – 0,98</td>
+                <td>1,02 – 1,05</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title">2. 36 Exemplos Práticos de Produtos e Ajustes Ideais</h3>
+
+        <div class="prod-controls">
+          <div class="prod-search-row">
+            <input id="busca-prod" type="search"
+              placeholder="Filtrar produtos por nome, material ou ajuste (ex.: NFC, TPU, drone, Arduino, troféu, carretel)"
+              aria-label="Filtrar produtos">
+            <span id="count-prod" style="font-size: 14.5px; color: var(--muted); font-weight: 600;"></span>
+          </div>
+          <div class="cat-bar" id="cat-bar" role="group" aria-label="Filtrar por categoria">
+            <button type="button" class="cat-btn active" data-cat="Todos">Todos (36)</button>
+            <button type="button" class="cat-btn" data-cat="Brindes & Decoração">Brindes &amp; Decoração (6)</button>
+            <button type="button" class="cat-btn" data-cat="Casa & Organização">Casa &amp; Organização (6)</button>
+            <button type="button" class="cat-btn" data-cat="Tech & Setup Gamer">Tech &amp; Setup Gamer (6)</button>
+            <button type="button" class="cat-btn" data-cat="Articulados & Brinquedos">Articulados &amp; Brinquedos
+              (6)</button>
+            <button type="button" class="cat-btn" data-cat="Peças Técnicas & Auto">Peças Técnicas &amp; Auto
+              (7)</button>
+            <button type="button" class="cat-btn" data-cat="Multimaterial & TPU">Multimaterial &amp; TPU (5)</button>
+          </div>
+        </div>
+
+        <div class="prod-grid" id="prod-grid"></div>
+        <p class="empty" id="vazio-prod">Nenhum produto encontrado para esse filtro.</p>
+      </section>
+
+      <!-- ABA 3: CALCULADORA COMPLETA DE CUSTOS E PRECIFICAÇÃO 3D -->
+      <section id="panel-calc" class="tab-panel" role="tabpanel" aria-labelledby="tab-calc" hidden>
+        <div class="kobra-header-card">
+          <h2>Calculadora Completa de Custos 3D — Revisada e Calibrada</h2>
+          <p>
+            Calcula todos os custos reais de produção: <strong>filamento + purga (ACE Gen 2) + taxa de falha</strong>,
+            <strong>energia elétrica</strong>, <strong>depreciação + manutenção/hora</strong>,
+            <strong>seu tempo ativo de trabalho</strong>, <strong>insumos/embalagem</strong> e o cálculo reverso
+            (<em>gross-up</em>)
+            para que <strong>taxas de marketplace (Shopee / Mercado Livre) e impostos não comam seu lucro</strong>.
+          </p>
+        </div>
+
+        <!-- LISTA SUSPENSA COM 110 VARIAÇÕES RÁPIDAS -->
+        <div class="calc-presets">
+          <div class="preset-top-row">
+            <label for="preset-select">Cenários Rápidos (110 Variações Prontas — MakerWorld / Shopee / ML):</label>
+            <span class="preset-badge" id="preset-count-badge">110 variações prontas</span>
+          </div>
+          <div class="preset-controls-grid">
+            <input id="preset-filter" class="calc-input" type="search"
+              placeholder="Filtrar lista (ex.: NFC, Dummy, Kit, LED)..." aria-label="Filtrar cenários rápidos">
+            <select id="preset-select" class="calc-select"
+              aria-label="Selecionar cenário rápido de impressão 3D"></select>
+          </div>
+          <label class="preset-lock-row">
+            <input type="checkbox" id="c-lock-canal">
+            <span>Manter meu Canal de Venda, Taxas, Impostos e Margem atuais ao trocar de cenário</span>
+          </label>
+        </div>
+
+        <div class="calc-layout">
+          <!-- COLUNA ESQUERDA: INPUTS -->
+          <div class="calc-forms">
+            <!-- 1. Filamento e Perdas -->
+            <div class="calc-card">
+              <h3>1. Filamento, Purga e Taxa de Falhas <small>Matéria-prima real</small></h3>
+
+              <div class="mode-banner">
+                <span><strong>Leitura do Fatiador (Peso e Tempo):</strong></span>
+                <select id="c-modo-slicer" aria-label="Modo de leitura do peso e tempo do fatiador">
+                  <option value="mesa">Total da Mesa (Lote completo do Slicer)</option>
+                  <option value="unitario">Por Unidade (1 peça fatiada)</option>
+                </select>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="c-nome">Nome do Projeto / Produto Vendido</label>
+                  <input id="c-nome" class="calc-input" type="text" value="Placa NFC Pix / Wi-Fi Balcão (Multicor)">
+                </div>
+                <div class="field">
+                  <label for="c-qtd">Unidades Vendáveis na Mesa</label>
+                  <input id="c-qtd" class="calc-input" type="number" min="1" step="1" value="2">
+                  <small>Ex.: 2 placas = 2 un. · 1 Kit com 4 caixas = 1 un.</small>
+                </div>
+                <div class="field">
+                  <label for="c-preco-kg">Preço do Filamento (R$/kg)</label>
+                  <input id="c-preco-kg" class="calc-input" type="number" min="0" step="1" value="120">
+                  <small>Inclua frete do carretel de 1.000 g</small>
+                </div>
+                <div class="field">
+                  <label for="c-peso-peca" id="lbl-peso-peca">Peso Fatiado Total da Mesa (g)</label>
+                  <input id="c-peso-peca" class="calc-input" type="number" min="0" step="0.5" value="85">
+                  <small id="hint-peso-peca">Total da mesa (peças + suportes + brim)</small>
+                </div>
+                <div class="field">
+                  <label for="c-peso-purga">Purga / Torre Multimaterial na Mesa (g)</label>
+                  <input id="c-peso-purga" class="calc-input" type="number" min="0" step="0.5" value="8">
+                  <small>Poop + prime tower da mesa (ACE Gen 2)</small>
+                </div>
+                <div class="field">
+                  <label for="c-perda">Margem de Falha / Refugo (%)</label>
+                  <input id="c-perda" class="calc-input" type="number" min="0" max="100" step="1" value="8">
+                  <small>Reserva p/ falhas e testes (rec. 8–15%)</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Tempo de Máquina e Energia -->
+            <div class="calc-card">
+              <h3>2. Tempo de Impressão e Energia Elétrica <small>Consumo da fonte</small></h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="c-horas" id="lbl-horas">Tempo Total da Mesa — Horas</label>
+                  <input id="c-horas" class="calc-input" type="number" min="0" step="1" value="2">
+                </div>
+                <div class="field">
+                  <label for="c-mins" id="lbl-mins">Tempo Total da Mesa — Minutos</label>
+                  <input id="c-mins" class="calc-input" type="number" min="0" max="59" step="1" value="10">
+                </div>
+                <div class="field">
+                  <label for="c-watts">Potência Média Real (W)</label>
+                  <input id="c-watts" class="calc-input" type="number" min="0" step="10" value="140">
+                  <small>PLA ~130W · PETG ~155W (média real na tomada)</small>
+                </div>
+                <div class="field">
+                  <label for="c-kwh">Tarifa Energia (R$/kWh)</label>
+                  <input id="c-kwh" class="calc-input" type="number" min="0" step="0.01" value="0.92">
+                  <small>Valor final da conta (TE + TUSD + impostos)</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Depreciação e Manutenção -->
+            <div class="calc-card">
+              <h3>3. Depreciação e Manutenção da Impressora <small>Reserva para troca</small></h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="c-valor-imp">Valor da Impressora + Combo (R$)</label>
+                  <input id="c-valor-imp" class="calc-input" type="number" min="0" step="50" value="2800">
+                  <small>Ex.: Kobra X / Combo ACE</small>
+                </div>
+                <div class="field">
+                  <label for="c-vida-horas">Vida Útil Estimada (horas)</label>
+                  <input id="c-vida-horas" class="calc-input" type="number" min="100" step="100" value="3000">
+                  <small>Padrão conservador: 2.500 a 4.000 h</small>
+                </div>
+                <div class="field">
+                  <label for="c-manut-hora">Manutenção &amp; Desgaste (R$/hora)</label>
+                  <input id="c-manut-hora" class="calc-input" type="number" min="0" step="0.05" value="0.45">
+                  <small>Bicos, placa PEI, correias, PTFE, graxa</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Mão de Obra Ativa -->
+            <div class="calc-card">
+              <h3>4. Seu Trabalho Ativo (Mão de Obra) <small>Seu salário técnico</small></h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="c-hora-trab">Valor da Sua Hora Técnica (R$/h)</label>
+                  <input id="c-hora-trab" class="calc-input" type="number" min="0" step="1" value="30">
+                  <small>Quanto vale 1h do seu trabalho focado</small>
+                </div>
+                <div class="field">
+                  <label for="c-min-setup">Preparo &amp; Fatiamento — Mesa Toda (min)</label>
+                  <input id="c-min-setup" class="calc-input" type="number" min="0" step="1" value="10">
+                  <small>Dividido entre as unidades da mesa</small>
+                </div>
+                <div class="field">
+                  <label for="c-min-pos">Acabamento &amp; Embalagem — Por Unidade (min)</label>
+                  <input id="c-min-pos" class="calc-input" type="number" min="0" step="1" value="8">
+                  <small>Tirar suportes, gravar NFC, colar, embalar 1 un.</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Insumos Extras e Embalagem -->
+            <div class="calc-card">
+              <h3>5. Componentes Extras e Embalagem <small>Por unidade vendida</small></h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="c-insumos">Componentes / Ferragens (R$/un.)</label>
+                  <input id="c-insumos" class="calc-input" type="number" min="0" step="0.10" value="2.20">
+                  <small>Tag NFC, ímãs, argola, parafusos, LED, cola</small>
+                </div>
+                <div class="field">
+                  <label for="c-emb">Embalagem, Etiqueta &amp; Proteção (R$/un.)</label>
+                  <input id="c-emb" class="calc-input" type="number" min="0" step="0.10" value="1.50">
+                  <small>Caixa papelão, plástico bolha, fita, etiqueta</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Canais de Venda, Impostos e Margem -->
+            <div class="calc-card">
+              <h3>6. Canal de Venda, Impostos e Lucro <small>Blindagem de margem</small></h3>
+
+              <div class="mode-banner">
+                <span><strong>Canal Rápido:</strong></span>
+                <select id="c-canal-rapido" aria-label="Selecionar canal de venda rápido">
+                  <option value="custom">Personalizado (Manual)</option>
+                  <option value="direto">Venda Direta / Pix (0% taxa)</option>
+                  <option value="cartao">Cartão / Link Pagamento (4,99%)</option>
+                  <option value="shopee">Shopee Padrão (18% + R$ 4,00)</option>
+                  <option value="shopee_fg">Shopee Frete Grátis (20% + R$ 4,00)</option>
+                  <option value="ml_classico">Mercado Livre Clássico (14% + R$ 6,50)</option>
+                  <option value="ml_premium">Mercado Livre Premium (19% + R$ 6,50)</option>
+                </select>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="c-taxa-mkt">Comissão Marketplace / Cartão (%)</label>
+                  <input id="c-taxa-mkt" class="calc-input" type="number" min="0" max="80" step="0.5" value="0">
+                  <small>Incide sobre o preço final de venda</small>
+                </div>
+                <div class="field">
+                  <label for="c-taxa-fixa">Taxa Fixa por Unidade Vendida (R$)</label>
+                  <input id="c-taxa-fixa" class="calc-input" type="number" min="0" step="0.5" value="0">
+                  <small>Shopee: R$ 4,00 · ML (&lt;R$ 79): R$ 6,00–6,75</small>
+                </div>
+                <div class="field">
+                  <label for="c-imposto">Impostos / Nota Fiscal (%)</label>
+                  <input id="c-imposto" class="calc-input" type="number" min="0" max="50" step="0.5" value="0">
+                  <small>MEI (DAS fixo: 0–2%) · Simples Nacional (4–6%)</small>
+                </div>
+                <div class="field">
+                  <label for="c-tipo-lucro">Tipo de Cálculo do Lucro</label>
+                  <select id="c-tipo-lucro" class="calc-select">
+                    <option value="markup">Markup sobre Custo (%)</option>
+                    <option value="margem">Margem Líquida sobre Venda (%)</option>
+                  </select>
+                  <small id="hint-tipo-lucro">Ex.: 80% sobre o custo de produção</small>
+                </div>
+                <div class="field">
+                  <label for="c-lucro" id="lbl-lucro">Lucro Desejado (%)</label>
+                  <input id="c-lucro" class="calc-input" type="number" min="0" max="500" step="1" value="80">
+                  <small>Lucro líquido livre (além da sua mão de obra)</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA: RESULTADOS E PAINEL FINANCEIRO -->
+          <div class="calc-results">
+            <div class="hero-price-box">
+              <div class="lbl">Preço Sugerido de Venda (Unitário)</div>
+              <div class="hero-price-val" id="r-preco-venda">R$ 0,00</div>
+              <div class="hero-subgrid">
+                <div>
+                  <strong id="r-custo-zero">R$ 0,00</strong>
+                  <span>Custo de Produção (Fábrica)</span>
+                </div>
+                <div>
+                  <strong id="r-min-canal">R$ 0,00</strong>
+                  <span>Mínimo p/ Empatar no Canal</span>
+                </div>
+                <div>
+                  <strong id="r-lucro-liq">R$ 0,00</strong>
+                  <span>Lucro Líquido Livre / un.</span>
+                </div>
+                <div>
+                  <strong id="r-ganho-total">R$ 0,00</strong>
+                  <span>Seu Ganho (Lucro + Mão de Obra)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-card">
+              <h3>Composição do Preço Final</h3>
+              <div class="cost-bar" id="r-bar" aria-label="Barra de composição do preço"></div>
+              <div class="legend-grid">
+                <div class="legend-item"><span class="dot" style="background:#0b5d8f"></span>Material/Energia/Máq.</div>
+                <div class="legend-item"><span class="dot" style="background:#7c3aed"></span>Mão de Obra + Insumos</div>
+                <div class="legend-item"><span class="dot" style="background:#a8480b"></span>Taxas + Impostos</div>
+                <div class="legend-item"><span class="dot" style="background:#0d6b62"></span>Lucro Líquido</div>
+              </div>
+
+              <ul class="breakdown-list" style="margin-top:14px;">
+                <li><span>Filamento + Purga + Perdas (<span id="r-gramas">0 g</span>/un.)</span><strong
+                    id="r-filamento">R$ 0,00</strong></li>
+                <li><span>Energia Elétrica (<span id="r-kwh-usado">0 kWh</span>/un.)</span><strong id="r-energia">R$
+                    0,00</strong></li>
+                <li><span>Depreciação + Manutenção (<span id="r-horas-unit">0 h</span>/un.)</span><strong
+                    id="r-maquina">R$ 0,00</strong></li>
+                <li><span>Insumos Extras + Embalagem</span><strong id="r-insumos">R$ 0,00</strong></li>
+                <li><span>Mão de Obra Ativa (<span id="r-min-unit">0 min</span>/un.)</span><strong id="r-mao-obra">R$
+                    0,00</strong></li>
+                <li class="breakdown-total"><span>CUSTO DE PRODUÇÃO UNITÁRIO</span><strong id="r-custo-sub">R$
+                    0,00</strong></li>
+                <li><span>Taxas Marketplace + Impostos</span><strong id="r-taxas">R$ 0,00</strong></li>
+                <li><span>Lucro Líquido (<span id="r-margem-real">0%</span> da venda / <span
+                      id="r-markup-real">0%</span> s/ custo)</span><strong id="r-lucro-det" style="color:var(--fix)">R$
+                    0,00</strong></li>
+              </ul>
+            </div>
+
+            <div id="r-alerta" class="alert-box alert-ok"></div>
+
+            <div class="calc-card">
+              <h3>Indicadores de Viabilidade</h3>
+              <ul class="breakdown-list">
+                <li><span>Retorno líquido por hora de máquina</span><strong id="r-lucro-hora-maq">R$ 0,00/h</strong>
+                </li>
+                <li><span>Custo por grama impressa (com perdas)</span><strong id="r-custo-g">R$ 0,00/g</strong></li>
+                <li><span>Unidades para pagar a impressora</span><strong id="r-payback">0 un.</strong></li>
+                <li><span>Mesa completa (<span id="r-lote-qtd">1</span> un. · <span id="r-peso-mesa-tot">0 g</span> ·
+                    <span id="r-tempo-mesa-tot">0h</span>)</span><strong id="r-lote-total">R$ 0,00</strong></li>
+              </ul>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-action" id="btn-copiar">Copiar Resumo do Orçamento</button>
+              <button type="button" class="btn-action btn-secondary" id="btn-reset">Restaurar Padrão</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function fallbackImg(img, titulo) {
+      img.onerror = null;
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220">' +
+        '<rect width="400" height="220" fill="#1c2f33"/>' +
+        '<g stroke="#5fd0c3" stroke-width="1.5" fill="none" opacity="0.45">' +
+        '<rect x="150" y="45" width="100" height="85" rx="6"/>' +
+        '<path d="M150 75 H250 M150 100 H250 M185 45 V130 M215 45 V130"/>' +
+        '</g>' +
+        '<text x="200" y="162" fill="#e8ecea" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle">' +
+        titulo.substring(0, 38) +
+        '</text>' +
+        '<text x="200" y="182" fill="#9aa7ad" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">' +
+        'Clique em "Ver exemplos reais" abaixo' +
+        '</text>' +
+        '</svg>';
+      img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const defeitos = [
+      {
+        titulo: "Empenamento (warping)",
+        sintoma: "Os cantos da peça levantam da mesa.",
+        solucao: "Limpe a mesa com álcool isopropílico, use brim (5 a 8 mm) e evite correntes de ar direto sobre a mesa.",
+        pla: "Mesa a 60 °C e ventoinha desligada nas 2 primeiras camadas.",
+        petg: "Mesa a 80–85 °C, ventoinha baixa (máx. 30%) e brim obrigatório em peças grandes.",
+        foto: "https://i.redd.it/2b866lml5x4a1.jpg",
+        busca: "3D print warping corners lifting"
+      },
+      {
+        titulo: "Fiapos (stringing)",
+        sintoma: "Fios finos entre partes separadas da peça.",
+        solucao: "Ajuste a retração (distância e velocidade), aumente a velocidade de deslocamento (travel) e seque o filamento.",
+        pla: "Baixe o bico para 200–210 °C; retração de 0,8 mm (Direct Drive) ou 4–5 mm (Bowden).",
+        petg: "Material muito higroscópico: seque antes de usar, bico a 235 °C, retração de 1,0–1,2 mm e ative 'avoid crossing perimeters'.",
+        foto: "https://help.prusa3d.com/wp-content/uploads/2022/02/90014ff5fc80d10b.jpg",
+        busca: "3D print stringing oozing"
+      },
+      {
+        titulo: "Sub-extrusão",
+        sintoma: "Camadas finas, com falhas e buracos.",
+        solucao: "Desentupa o bico, calibre o fluxo e os E-steps e confira a tensão da mola do extrusor.",
+        pla: "Suba o bico para 215–220 °C se estiver imprimindo rápido.",
+        petg: "Suba o bico para 240–245 °C e reduza a velocidade volumétrica máxima (máx. 12–15 mm³/s).",
+        foto: "https://i.all3dp.com/wp-content/uploads/2022/02/30100119/under-extrusion-lead.jpg",
+        busca: "3D print under extrusion"
+      },
+      {
+        titulo: "Deslocamento de camadas (layer shift)",
+        sintoma: "A peça escorrega para um lado no meio da impressão.",
+        solucao: "Aperte correias e polias, reduza velocidade e aceleração e confira se o bico não bate em partes empenadas.",
+        petg: "Ative Z-hop de 0,4 mm para evitar que o bico esbarre em acúmulos de plástico na superfície.",
+        foto: "https://wiki.bambulab.com/knowledge-sharing/printing-issues/layer_shifts.jpg",
+        busca: "3D print layer shift"
+      },
+      {
+        titulo: "Pé de elefante",
+        sintoma: "A base da peça fica alargada.",
+        solucao: "Nivele melhor a mesa, ajuste o Z-offset para reduzir o esmagamento inicial e ative a compensação de pé de elefante (0,15 a 0,25 mm) no fatiador.",
+        pla: "Não passe de 60 °C na mesa.",
+        petg: "Use mesa a 75–80 °C e não esmague tanto a primeira camada quanto no PLA.",
+        foto: "https://i.all3dp.com/wp-content/uploads/2021/07/13173951/Possible-elephant-3-e1657730878506.jpg",
+        busca: "3D print elephant foot"
+      },
+      {
+        titulo: "Ondulações e fantasmas (ringing)",
+        sintoma: "Ecos ao redor de cantos e detalhes.",
+        solucao: "Reduza aceleração e jerk, aperte a estrutura e as correias e rode a calibração de Input Shaping da impressora.",
+        foto: "https://i.all3dp.com/wp-content/uploads/2022/02/14110008/ghosting-ringing-lead-scaled.jpg",
+        busca: "3D print ringing ghosting"
+      },
+      {
+        titulo: "Bolinhas e costura (blobs e zits)",
+        sintoma: "Pontinhos no início e no fim de cada camada.",
+        solucao: "Alinhe a posição da costura (seam) em um canto, calibre o Pressure Advance e ative wipe.",
+        pla: "Reduza a retração extra após deslocamento para 0 mm.",
+        petg: "Reduza o fluxo para 0,95–0,97 para evitar excesso de material acumulado na ponta do bico.",
+        foto: "https://www.simplify3d.com/wp-content/uploads/2019/04/blobs-and-zits-1024x1024-1-1024x1024.jpg",
+        busca: "3D print blobs zits"
+      },
+      {
+        titulo: "Topo furado (pillowing)",
+        sintoma: "A superfície de cima fica com furinhos ou irregular.",
+        solucao: "Use de 4 a 6 camadas superiores e aumente o preenchimento para pelo menos 15–20%.",
+        pla: "Ventoinha em 100% nas camadas superiores para fechar rápido sobre o infill.",
+        petg: "Use 5 a 6 camadas superiores e ventoinha em 40–50% apenas no fechamento do topo.",
+        foto: "https://makenica-pull.b-cdn.net/2021/05/76.jpg",
+        busca: "3D print pillowing top layer"
+      },
+      {
+        titulo: "Cantos e balanços enrolados (curling)",
+        sintoma: "Pontas e ângulos acentuados ficam enrolados ou ásperos.",
+        solucao: "Reduza a velocidade em balanços (overhangs) e use suportes quando o ângulo passar de 50–55°.",
+        pla: "Ventoinha em 100% e bico em 205–210 °C.",
+        petg: "Aumente a ventoinha especificamente nos overhangs para 50–70% e reduza a velocidade de overhang para 25 mm/s.",
+        foto: "https://cdn-forum.bambulab.com/original/3X/2/7/2709417aa22243619d74936794efec190dc7bb0c.jpeg",
+        busca: "3D print overhang curling"
+      },
+      {
+        titulo: "Delaminação",
+        sintoma: "As camadas se separam e a peça quebra na direção delas.",
+        solucao: "Suba a temperatura do bico e diminua a altura da camada para no máximo 50% do diâmetro do bico.",
+        pla: "Suba para 215–220 °C se o filamento for PLA+ ou Silk.",
+        petg: "Reduza ou desligue a ventoinha de resfriamento (0–20%) e suba o bico para 245 °C.",
+        foto: "https://i.redd.it/8hwybgltmcid1.png",
+        busca: "3D print delamination layer separation"
+      },
+      {
+        titulo: "Superextrusão",
+        sintoma: "Superfície áspera e dimensões maiores que o projeto.",
+        solucao: "Recalibre o fluxo (flow ratio) com teste de parede única.",
+        pla: "Fluxo típico entre 0,96 e 0,98.",
+        petg: "Fluxo típico entre 0,94 e 0,97 (o PETG expande levemente e gruda no bico se estiver alto).",
+        foto: "https://www.simplify3d.com/wp-content/uploads/2019/04/over-extruding-1024x1024-1-1024x1024.jpg",
+        busca: "3D print over extrusion"
+      },
+      {
+        titulo: "Pontes caídas (bridging)",
+        sintoma: "Trechos suspensos ficam caídos ou com fios soltos.",
+        solucao: "Reduza a velocidade de ponte para 25–35 mm/s e ajuste o fluxo de ponte para 85–95%.",
+        pla: "Ventoinha em 100% durante a ponte e bico mais frio (205 °C).",
+        petg: "Ative a ventoinha em 60–80% exclusivamente nas pontes e baixe o fluxo de ponte para 85%.",
+        foto: "https://help.prusa3d.com/wp-content/uploads/bridging.jpg",
+        busca: "3D print bridging sagging"
+      },
+      {
+        titulo: "Linhas horizontais (z-banding)",
+        sintoma: "Listras regulares ao longo da altura da peça.",
+        solucao: "Lubrifique e alinhe o eixo Z, confira se o fuso está reto, use alturas de camada múltiplas do passo do motor e faça o PID da mesa.",
+        foto: "https://i.redd.it/qknazqcolvga1.jpg",
+        busca: "3D print z banding"
+      },
+      {
+        titulo: "Falhas entre paredes",
+        sintoma: "Frestas entre as linhas das paredes finas.",
+        solucao: "Calibre o fluxo, ative o gerador de paredes Arachne (ou gap fill) e use largura de linha compatível com o bico (0,42 a 0,45 mm).",
+        foto: "https://i.redd.it/a24xim1xhz711.jpg",
+        busca: "3D print gaps between walls"
+      },
+      {
+        titulo: "Primeira camada não gruda",
+        sintoma: "A peça se solta ou é arrastada pelo bico.",
+        solucao: "Limpe a placa PEI com detergente neutro e água (álcool não remove gordura acumulada), refaça o nivelamento e imprima a 1ª camada a 30–40 mm/s.",
+        pla: "Mesa a 60 °C e Z-offset levemente mais próximo para achatar bem o filamento.",
+        petg: "Mesa a 80 °C e Z-offset 0,02 a 0,04 mm mais alto que no PLA (PETG gosta de ser depositado, não esmagado).",
+        foto: "https://wiki.bambulab.com/knowledge-sharing/printing-issues/first_layer_not_sticking_to_the_plate.jpg",
+        busca: "3D print first layer not sticking"
+      },
+      {
+        titulo: "Bico entupido",
+        sintoma: "O fluxo para ou fica irregular.",
+        solucao: "Faça uma cold pull com nylon ou PLA, use agulha de desentupimento ou troque o bico.",
+        pla: "Nunca deixe o bico parado aquecido acima de 210 °C por muito tempo sem extrudar (cristaliza o PLA).",
+        petg: "Ao trocar de PETG para PLA, purgue bastante a 245 °C antes de baixar a temperatura para 210 °C.",
+        foto: "https://wiki.bambulab.com/x1/maintenance/nozzle-clog/partial_clog_issues.jpeg",
+        busca: "3D printer clogged nozzle"
+      },
+      {
+        titulo: "Filamento úmido",
+        sintoma: "Estalos, bolhas e superfície áspera.",
+        solucao: "Seque o carretel em secadora de filamento ou estufa e armazene em saco selado com sílica gel.",
+        pla: "Secar a 45–50 °C por 4 a 6 horas.",
+        petg: "Secar a 60–65 °C por 6 a 8 horas (absorve umidade muito mais rápido que o PLA).",
+        foto: "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Wet_and_dry_filament_printed_models.jpg?v=1700201503",
+        busca: "3D print wet filament"
+      },
+      {
+        titulo: "Dimensões e furos fora de medida",
+        sintoma: "Parafusos não entram e encaixes ficam apertados ou frouxos.",
+        solucao: "Use compensação de contorno X-Y e compensação de furos no fatiador, e projete folgas de 0,2 a 0,4 mm.",
+        pla: "Contração mínima (~0,2% a 0,3%).",
+        petg: "Contração ligeiramente maior (~0,4% a 0,6%); adicione +0,1 mm de folga extra em encaixes justos.",
+        foto: "https://www.simplify3d.com/wp-content/uploads/2019/04/dimensional-accuracy-calipers-1024x1024-1-1024x1024.jpg",
+        busca: "3D print dimensional accuracy holes too small"
+      },
+      {
+        titulo: "Suporte difícil de remover",
+        sintoma: "O suporte gruda e deixa marcas na peça.",
+        solucao: "Use suporte do tipo Árvore (Tree Slim) e ative 2 camadas de interface de suporte.",
+        pla: "Distância Z superior do suporte entre 0,20 e 0,24 mm.",
+        petg: "O PETG solda fácil nele mesmo: aumente a distância Z do suporte para 0,25–0,30 mm e use interface em grade espaçada.",
+        foto: "http://x3d.com.au/cdn/shop/articles/support_damage.jpg?v=1599636965",
+        busca: "3D print support removal marks"
+      },
+      {
+        titulo: "Cantos abaulados (corner bulge)",
+        sintoma: "Os cantos externos ficam estufados.",
+        solucao: "Calibre o Pressure Advance (K-factor) no fatiador e reduza a aceleração das paredes externas.",
+        pla: "Pressure Advance típico em Direct Drive: 0,02 a 0,04.",
+        petg: "Pressure Advance típico em Direct Drive: 0,04 a 0,07 (mais viscoso que o PLA).",
+        foto: "https://i.redd.it/y637wxnurbja1.jpg",
+        busca: "3D print corner bulge"
+      },
+      {
+        titulo: "Peça se solta no meio da impressão",
+        sintoma: "A peça descola da mesa depois de várias camadas.",
+        solucao: "Adicione brim externo de 6 mm, reduza a aceleração de deslocamento (travel) e verifique se a mesa não está esfriando no modo econômico.",
+        pla: "Mantenha mesa a 60 °C durante toda a impressão.",
+        petg: "Mantenha mesa a 80 °C constantes e evite correntes de ar frio.",
+        foto: "https://www.obico.io/img/blogs/how-to-fix-spaghetti-3d-printing/bed-adhesion-failure-spaghetti.jpg",
+        busca: "3D print detached mid print"
+      },
+      {
+        titulo: "Impressão para no meio",
+        sintoma: "Falta de filamento ou queda de energia interrompe a peça.",
+        solucao: "Ative o sensor de fim de filamento e o Power Loss Recovery, e confira o peso do carretel antes de impressões longas.",
+        foto: "https://www.simplify3d.com/wp-content/uploads/2019/04/stops-extruding-mid-print-1024x1024-1-1024x1024.jpg",
+        busca: "3D print failed filament runout"
+      },
+      {
+        titulo: "Rachaduras em ABS, ASA ou peças altas",
+        sintoma: "Fissuras ao longo das camadas, em peças altas.",
+        solucao: "Use câmara fechada, mantenha a temperatura ambiente estável e deixe a peça esfriar lentamente dentro da câmara.",
+        petg: "Em impressoras abertas, desligue totalmente a ventoinha de peça e evite ventilador ou ar-condicionado no ambiente.",
+        foto: "https://www.simplify3d.com/wp-content/uploads/2019/04/layers-splitting-or-cracking-1024x1024-1.jpg",
+        busca: "ABS print cracking layers"
+      },
+      {
+        titulo: "Detalhes pequenos derretidos",
+        sintoma: "Pontas e detalhes finos perdem a forma.",
+        solucao: "Ative o tempo mínimo por camada (6 a 10 segundos) ou imprima duas peças simultaneamente para dar tempo de resfriar.",
+        pla: "Ventoinha em 100% e temperatura em 200–205 °C.",
+        petg: "Aumente o tempo mínimo por camada para 10–12 s e permita que a ventoinha suba até 50% nessas camadas curtas.",
+        foto: "https://i.redd.it/gpb2ahhztor21.jpg",
+        busca: "3D print melted small details"
+      },
+      {
+        titulo: "Costura (seam) muito visível",
+        sintoma: "Uma linha vertical marca a peça.",
+        solucao: "Posicione a costura em um canto interno ou traseiro (Aligned/Back) e ative Scarf Joint Seam (costura em chanfro) se disponível no fatiador.",
+        petg: "Reduza o comprimento de desretração (extra length on restart) para -0,05 mm para disfarçar a marca.",
+        foto: "https://i.redd.it/1i07afdhc04d1.jpeg",
+        busca: "3D print visible seam"
+      },
+      {
+        titulo: "Preenchimento aparecendo na parede",
+        sintoma: "O desenho do infill aparece por fora da peça.",
+        solucao: "Use pelo menos 3 a 4 paredes, reduza a sobreposição infill/parede para 15% e imprima as paredes externas antes das internas.",
+        foto: "https://i.redd.it/n2au0x25dbw61.jpg",
+        busca: "3D print infill showing through walls"
+      },
+      {
+        titulo: "Peça fraca ou quebradiça",
+        sintoma: "A peça quebra com pouco esforço.",
+        solucao: "Aumente para 4 ou mais paredes (mais eficiente que aumentar infill) e oriente a peça para que o esforço mecânico não puxe entre camadas.",
+        pla: "Use PLA+ (Tough PLA) e imprima a 215–220 °C para máxima fusão.",
+        petg: "Imprima a 240–245 °C com ventoinha baixa (máx. 20%) — o PETG bem fundido tem excelente resistência ao impacto.",
+        foto: "https://i.redd.it/wdblfxzkb43a1.jpg",
+        busca: "3D print weak brittle part"
+      },
+      {
+        titulo: "Cor ou brilho irregular",
+        sintoma: "Trechos da peça com tom ou acabamento diferentes.",
+        solucao: "Padronize a velocidade das paredes externas (ex.: tudo a 100 mm/s) para que o plástico aqueça por igual no bico.",
+        pla: "Essencial no PLA Silk: variações de velocidade mudam o brilho de espelhado para fosco.",
+        petg: "Velocidade alta deixa o PETG fosco e frágil; mantenha paredes externas constantes entre 80 e 120 mm/s.",
+        foto: "https://cdn-forum.bambulab.com/original/3X/4/8/4811b9def3be40995c22d1a4611aca3274eeab8e.jpeg",
+        busca: "3D print uneven color gloss"
+      },
+      {
+        titulo: "Extrusor clicando ou pulando passos",
+        sintoma: "Barulho de estalo e filamento que não avança.",
+        solucao: "Desentupa o bico, reduza a velocidade volumétrica máxima e limpe os dentes da engrenagem do extrusor.",
+        pla: "Suba o bico para 215–220 °C e verifique se não há heat creep.",
+        petg: "Suba o bico para 245 °C e limite o fluxo máximo a 12–15 mm³/s.",
+        foto: "https://spool3d.ca/product_images/uploaded_images/3d-printer-extruder-clicking-chewed-filament.jpg",
+        busca: "3D printer extruder clicking skipping"
+      },
+      {
+        titulo: "Travamento no hotend (heat creep)",
+        sintoma: "O filamento amolece acima do bico e trava.",
+        solucao: "Confira se a ventoinha do dissipador gira livremente, limpe a poeira das aletas e mantenha a retração curta (0,8 a 1,2 mm em Direct Drive).",
+        pla: "O PLA amolece já a 55–60 °C: se estiver em gabinete fechado, abra a porta ou tampa superior ao imprimir PLA.",
+        foto: "https://i.all3dp.com/wp-content/uploads/2020/11/23152905/find-out-how-to-solve-heat-creep-richhomiejake-via-reddit-201122.jpg",
+        busca: "3D printer heat creep jam"
+      }
+    ];
+
+    const arte = [
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><path class="p" d="M10 40 Q18 58 32 58 H88 Q102 58 110 40 V46 Q102 62 88 62 H32 Q18 62 10 46Z"/><path class="x" d="M10 34 V44 M110 34 V44"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="15" y="20" width="20" height="42"/><rect class="p" x="85" y="20" width="20" height="42"/><path class="x" d="M35 26 L85 30 M35 34 L85 36 M35 42 L85 41"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="30" y="54" width="60" height="6"/><rect class="p" x="30" y="46" width="42" height="6"/><rect class="p" x="78" y="46" width="12" height="6"/><rect class="p" x="30" y="38" width="30" height="6"/><rect class="p" x="68" y="38" width="22" height="6"/><rect class="p" x="30" y="30" width="50" height="6"/><path class="d" d="M60 38 V44 M74 46 V52 M82 30 V36"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="30" y="40" width="42" height="22"/><rect class="p" x="48" y="18" width="42" height="22"/><path class="x" d="M96 30 H108 M104 26 L108 30 L104 34"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><path class="p" d="M42 12 V50 Q42 56 32 56 V62 H88 V56 Q78 56 78 50 V12Z"/><path class="x" d="M30 52 Q40 52 42 46 M90 52 Q80 52 78 46"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="20" y="14" width="55" height="48"/><path class="x" d="M80 16 q4 5 0 10 t0 10 t0 10 M88 16 q3 5 0 10 t0 10 t0 10 M95 16 q2 5 0 10 t0 10 t0 10"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="40" y="10" width="40" height="52"/><circle class="f" cx="40" cy="20" r="3.5"/><circle class="f" cx="80" cy="30" r="3.5"/><circle class="f" cx="40" cy="42" r="3.5"/><circle class="f" cx="80" cy="52" r="3.5"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><path class="p" d="M20 30 Q30 40 40 30 Q50 40 60 30 Q70 40 80 30 Q90 40 100 30 V62 H20Z"/><circle class="f" cx="35" cy="36" r="2.5"/><circle class="f" cx="55" cy="36" r="2.5"/><circle class="f" cx="75" cy="36" r="2.5"/><circle class="f" cx="95" cy="36" r="2.5"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="15" y="44" width="55" height="18"/><path class="p" d="M70 44 H88 Q96 44 100 38 V32 L96 32 Q92 38 88 38 H70Z"/><path class="x" d="M70 40 Q95 40 100 20"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="35" y="12" width="50" height="50"/><path class="o" d="M35 22 H85 M35 32 H85 M35 42 H85 M35 52 H85"/><path class="x" d="M30 37 l9 -4 l9 5 l9 -4 l9 5 l9 -4 l9 4"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><path class="p" d="M42 10 Q35 20 42 28 Q49 36 42 44 Q36 52 42 62 H78 Q84 52 78 44 Q71 36 78 28 Q85 20 78 10Z"/><path class="d" d="M48 10 V62 M72 10 V62"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="15" y="24" width="22" height="38"/><rect class="p" x="83" y="24" width="22" height="38"/><path class="x" d="M37 24 Q60 46 83 24"/><path class="d" d="M37 24 H83"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="38" y="8" width="44" height="54"/><path class="x" d="M38 16 H82 M38 24 H76 M38 32 H82 M38 40 H76 M38 48 H82 M38 56 H76"/>',
+      '<rect class="p" x="20" y="10" width="80" height="50"/><rect class="o" x="30" y="20" width="60" height="30"/><path class="x" d="M25 15 V55 M95 15 V55"/><path class="d" d="M30 20 H90"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><path class="p" d="M15 58 H45 Q55 58 55 52 Q60 40 75 46 Q90 52 105 44 V50 Q90 58 75 54 Q64 52 62 60 H15Z"/><path class="x" d="M62 36 L70 28 M70 36 L62 28"/>',
+      '<path class="o" d="M60 2 V12"/><path class="p" d="M44 12 H76 V30 L66 48 H54 L44 30Z"/><path class="x" d="M54 54 L66 66 M66 54 L54 66"/>',
+      '<circle class="p" cx="42" cy="35" r="24"/><circle class="o" cx="42" cy="35" r="8"/><path class="x" d="M66 35 Q80 35 88 28"/><circle class="f" cx="92" cy="22" r="3"/><circle class="f" cx="100" cy="34" r="2"/><circle class="f" cx="94" cy="46" r="4"/>',
+      '<rect class="p" x="20" y="10" width="80" height="50"/><circle class="o" cx="60" cy="35" r="9"/><circle class="d" cx="60" cy="35" r="15"/><path class="x" d="M60 20 V50 M45 35 H75"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="20" y="16" width="80" height="12"/><path class="x" d="M26 28 L30 60 L34 28 L38 60 L42 28 L46 60 L50 28 L54 60 L58 28 L62 60 L66 28"/>',
+      '<rect class="p" x="30" y="12" width="60" height="46"/><circle class="f" cx="30" cy="12" r="5"/><circle class="f" cx="90" cy="12" r="5"/><circle class="f" cx="30" cy="58" r="5"/><circle class="f" cx="90" cy="58" r="5"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="30" y="32" width="50" height="24" transform="rotate(-14 55 44)"/><path class="x" d="M92 52 V34 M86 40 L92 34 L98 40"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="35" y="40" width="50" height="22"/><rect class="d" x="35" y="14" width="50" height="26"/><path class="x" d="M56 22 L64 30 M64 22 L56 30"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="42" y="6" width="36" height="56"/><path class="x" d="M42 20 L52 26 L46 34 L58 40 L52 48 L64 54"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><path class="p" d="M60 10 L78 62 H42Z"/><path class="x" d="M60 10 Q70 14 64 24 Q58 28 60 36"/><circle class="f" cx="66" cy="40" r="3"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><rect class="p" x="40" y="8" width="40" height="54"/><path class="x" d="M60 8 V62"/><circle class="f" cx="60" cy="16" r="2.5"/><circle class="f" cx="60" cy="30" r="2.5"/><circle class="f" cx="60" cy="44" r="2.5"/><circle class="f" cx="60" cy="56" r="2.5"/>',
+      '<rect class="p" x="20" y="10" width="80" height="50"/><path class="x" d="M28 10 V60 M40 10 V60 M52 10 V60 M64 10 V60 M76 10 V60 M88 10 V60" stroke-opacity=".5"/>',
+      '<line class="bed" x1="5" y1="62" x2="115" y2="62"/><path class="p" d="M10 24 H54 L49 31 L56 38 L49 45 L55 52 H10Z"/><path class="p" d="M66 24 H110 V52 H62 L67 45 L60 38 L67 31Z"/><path class="x" d="M58 16 V60"/>',
+      '<rect class="o" x="20" y="12" width="80" height="46"/><rect class="f" x="20" y="12" width="20" height="46" fill-opacity=".15"/><rect class="f" x="40" y="12" width="20" height="46" fill-opacity=".5"/><rect class="f" x="60" y="12" width="20" height="46" fill-opacity=".25"/><rect class="f" x="80" y="12" width="20" height="46" fill-opacity=".7"/>',
+      '<circle class="p" cx="48" cy="35" r="16"/><circle class="d" cx="48" cy="35" r="23"/><path class="o" d="M48 19 V51 M32 35 H64"/><path class="x" d="M82 12 V58 M76 18 L82 12 L88 18"/><path class="x" d="M96 30 l4 -5 l4 10 l4 -10"/>',
+      '<rect class="p" x="46" y="4" width="28" height="18"/><path class="o" d="M48 8 H72 M48 13 H72 M48 18 H72"/><rect class="p" x="55" y="22" width="10" height="12"/><rect class="p" x="44" y="34" width="32" height="14"/><path class="p" d="M52 48 H68 L62 58 H58Z"/><path class="x" d="M60 4 V24 Q66 28 60 32"/><circle class="f" cx="60" cy="28" r="3.5"/>'
+    ];
+
+    const produtosKobraX = [
+      {
+        titulo: "1. Placas e Chaveiros NFC Multicor",
+        categoria: "Brindes & Decoração",
+        material: "PLA / PLA Silk",
+        tagClass: "tag-pla",
+        foto: "https://wol3d.blr1.cdn.digitaloceanspaces.com/wp-content/uploads/2025/03/11004826/NFC-KEYCHAIN-01.jpg",
+        busca: "3D printed multicolor NFC keychain plaque",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 3 paredes · 5 camadas sup.",
+          "<strong>Preenchimento:</strong> 15% Gyroid",
+          "<strong>Recursos:</strong> Ironing no topo + troca ACE Gen 2"
+        ],
+        dica: "Ative Arachne para letras pequenas nítidas e programe pausa na camada logo antes do fechamento do alojamento da tag NFC (25 mm)."
+      },
+      {
+        titulo: "2. Organizadores Modulares (Gridfinity)",
+        categoria: "Casa & Organização",
+        material: "PLA High Speed",
+        tagClass: "tag-pla",
+        foto: "https://media.printables.com/media/prints/543553/images/4458653_d5337ae3-6bdd-4001-ad56-ae21b014991e/thumbs/inside/1280x960/jpg/20230817_171603.webp",
+        busca: "3D printed gridfinity organizer bins",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,24 – 0,28 mm · 2 a 3 paredes",
+          "<strong>Preenchimento:</strong> 10% a 15% Lightning ou Gyroid",
+          "<strong>Velocidade:</strong> 250 – 300 mm/s"
+        ],
+        dica: "Aproveite a mesa de 260 × 260 mm para imprimir lotes de vários bins por vez e aplique brim de 5 mm nos cantos externos."
+      },
+      {
+        titulo: "3. Bonecos Articulados (Dummy 13 / Lucky 13)",
+        categoria: "Articulados & Brinquedos",
+        material: "PETG + PLA",
+        tagClass: "tag-petg",
+        foto: "https://i.etsystatic.com/54420983/r/il/fede9b/6324463626/il_fullxfull.6324463626_knnd.jpg",
+        busca: "3D printed Dummy 13 articulated figure",
+        params: [
+          "<strong>Esqueleto:</strong> PETG · 0,16 mm · 3 paredes · 100% infill",
+          "<strong>Armadura:</strong> PLA · 0,12 – 0,16 mm · 3 paredes",
+          "<strong>Adesão:</strong> Brim de 4 mm (folga 0,15 mm) nas juntas"
+        ],
+        dica: "Imprima o esqueleto interno em PETG para não afrouxar com o atrito (creep) e a armadura externa em PLA para encaixe firme."
+      },
+      {
+        titulo: "4. Dragões e Bichos Articulados (Print-in-Place)",
+        categoria: "Articulados & Brinquedos",
+        material: "PLA Silk / Dual-Color",
+        tagClass: "tag-pla",
+        foto: "https://makerworld.bblmw.com/makerworld/model/USd21608aad63db2/design/2024-11-08_40e2c26ba5afe.jpg?x-oss-process=image/resize,w_1000/format,webp",
+        busca: "3D printed articulated crystal dragon silk PLA",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 – 0,20 mm · 3 paredes",
+          "<strong>Preenchimento:</strong> 15% Gyroid · Sem suportes",
+          "<strong>Velocidade Ext.:</strong> 120 mm/s constante"
+        ],
+        dica: "Manter paredes externas em velocidade constante preserva o brilho metálico uniforme do PLA Silk e evita soldar os elos."
+      },
+      {
+        titulo: "5. Suporte Gamer (Headset e Controles)",
+        categoria: "Tech & Setup Gamer",
+        material: "PETG / PLA+",
+        tagClass: "tag-petg",
+        foto: "https://i.etsystatic.com/26824154/r/il/3b7675/5634188120/il_1080xN.5634188120_bi2j.jpg",
+        busca: "3D printed gaming headset controller stand",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 4 paredes",
+          "<strong>Preenchimento:</strong> 20% a 25% Cubic ou Gyroid",
+          "<strong>Suporte:</strong> Tree Slim (somente na mesa)"
+        ],
+        dica: "Priorize 4 paredes em vez de aumentar demais o infill: isso triplica a resistência do braço que sustenta o headset."
+      },
+      {
+        titulo: "6. Suporte Dobrável para Celular / Tablet",
+        categoria: "Tech & Setup Gamer",
+        material: "PETG",
+        tagClass: "tag-petg",
+        foto: "https://makerworld.bblmw.com/makerworld/model/US2c78f1db04602d/design/2024-11-03_d4ee4c838f93e.jpg",
+        busca: "3D printed foldable phone tablet stand",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 3 a 4 paredes",
+          "<strong>Preenchimento:</strong> 20% Gyroid",
+          "<strong>Compensação X-Y:</strong> -0,05 mm se dobradiça apertar"
+        ],
+        dica: "O PETG resiste ao calor dentro do carro ou perto de janelas sem deformar, diferente do PLA comum que amolece acima de 55 °C."
+      },
+      {
+        titulo: "7. Vasos Decorativos (Modo Vaso Espiralado)",
+        categoria: "Brindes & Decoração",
+        material: "PLA Silk / Fosco",
+        tagClass: "tag-pla",
+        foto: "https://makerworld.bblmw.com/makerworld/model/USae00ac72accfc4/design/2023-12-05_44807718a6b6c.jpg?x-oss-process=image/resize,w_1000/format,webp",
+        busca: "3D printed spiral vase mode geometric planter",
+        params: [
+          "<strong>Modo:</strong> Spiral Vase ativado (1 parede contínua)",
+          "<strong>Largura de linha:</strong> 0,60 – 0,65 mm (bico 0,4 mm)",
+          "<strong>Base / Velocidade:</strong> 5 camadas inf. · 90 mm/s"
+        ],
+        dica: "Aumentar a largura de linha para 0,65 mm mesmo usando o bico 0,4 mm cria paredes grossas, rígidas e sem costura visível."
+      },
+      {
+        titulo: "8. Luminárias e Quadros em Litofania",
+        categoria: "Brindes & Decoração",
+        material: "PLA Branco / Marfim",
+        tagClass: "tag-pla",
+        foto: "https://i.redd.it/gscyw22qjqzd1.jpeg",
+        busca: "3D printed lithophane lamp night light",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,12 mm · 100% preenchimento",
+          "<strong>Orientação:</strong> Imprimir na vertical (alinhada ao eixo Y)",
+          "<strong>Velocidade / Brim:</strong> 80 – 100 mm/s · Brim 8 mm"
+        ],
+        dica: "Alinhe a litofania paralela ao movimento da mesa (eixo Y) para evitar vibração em peças altas e use brim largo."
+      },
+      {
+        titulo: "9. Vasos Autoirrigáveis e Cachepôs",
+        categoria: "Casa & Organização",
+        material: "PETG",
+        tagClass: "tag-petg",
+        foto: "https://storage.googleapis.com/production-thangs-public/uploads/attachments/e5e92b1a-0d5d-472a-bba0-3cf341114faf/self-watering-3D-printed-planter.jpg",
+        busca: "3D printed self watering planter pot",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 4 paredes",
+          "<strong>Fluxo / Temp.:</strong> Fluxo 1,00 · Bico 245 °C",
+          "<strong>Preenchimento:</strong> 15% Gyroid · Ventoinha 20%"
+        ],
+        dica: "Para o reservatório de água ficar 100% estanque sem vazar, use 4 paredes em PETG bem fundido (245 °C) e costura alinhada."
+      },
+      {
+        titulo: "10. Clipes Organizadores de Cabos e Fios",
+        categoria: "Tech & Setup Gamer",
+        material: "PETG / TPU 95A",
+        tagClass: "tag-petg",
+        foto: "https://media.printables.com/media/prints/359285/images/3367173_925777cf-23ed-42b6-9a6e-739e6eb7b114/thumbs/inside/1280x960/png/hero.webp",
+        busca: "3D printed cable management clips organizer",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 3 paredes · 100% infill",
+          "<strong>Material:</strong> PETG (trava rígida) ou TPU (flexível)",
+          "<strong>Lote:</strong> 12 a 20 unidades por mesa"
+        ],
+        dica: "Evite PLA em clipes de pressão repetitiva porque ele trinca; o PETG mantém a elasticidade da trava por anos."
+      },
+      {
+        titulo: "11. Suportes Técnicos e Peças Reforçadas",
+        categoria: "Peças Técnicas & Auto",
+        material: "PETG-CF (Fibra)",
+        tagClass: "tag-petg",
+        foto: "https://makerworld.bblmw.com/makerworld/model/USc3ed71c6844ef2/design/2025-10-31_33d5a212958838.jpg?x-oss-process=image/resize,w_1000/format,webp",
+        busca: "3D printed carbon fiber PETG functional bracket",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 5 paredes · 5 top/bottom",
+          "<strong>Preenchimento:</strong> 30% a 40% Gyroid ou Cubic",
+          "<strong>Bico / Temp.:</strong> Aço 0,4 mm (de fábrica) · 245 °C"
+        ],
+        dica: "A Kobra X já traz bico de aço endurecido de série, permitindo imprimir PETG-CF com acabamento fosco profissional sem gastar bicos de latão."
+      },
+      {
+        titulo: "12. Suportes de Parede e Ganchos (Pegboard)",
+        categoria: "Casa & Organização",
+        material: "PETG / PLA+",
+        tagClass: "tag-petg",
+        foto: "https://media.printables.com/media/prints/251199/images/2256815_2a04fe8d-a086-40bc-8cca-46f3c2608423/thumbs/inside/1280x960/jpg/photo-jul-30-7-50-19-pm.webp",
+        busca: "3D printed ikea skadis pegboard hooks holder",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 4 a 5 paredes",
+          "<strong>Orientação:</strong> Imprimir de lado (linhas no sentido da carga)",
+          "<strong>Preenchimento:</strong> 25% Gyroid"
+        ],
+        dica: "Nunca imprima ganchos em pé; deite a peça na mesa para que as linhas contínuas das paredes suportem o peso sem delaminar."
+      },
+      {
+        titulo: "13. Letreiros Luminosos (Lightboxes LED 3D)",
+        categoria: "Brindes & Decoração",
+        material: "PLA Multicor",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/350_-_Vega_-_The_LED-lit_Christmas_Star_(15943417585).jpg?width=640",
+        busca: "3D printed LED lightbox sign multicolor",
+        params: [
+          "<strong>Face frontal:</strong> 0,20 mm · 2 camadas de cor (0,40 mm) na mesa",
+          "<strong>Ordem de cor:</strong> Imprimir cores escuras antes do branco",
+          "<strong>Mesa / Ironing:</strong> Placa PEI lisa ou texturizada limpa"
+        ],
+        dica: "O corte de 10 mm da Kobra X torna lightboxes de 4 cores muito econômicas e rápidas no ACE Gen 2. Imprima o preto primeiro para não manchar o branco."
+      },
+      {
+        titulo: "14. Capas e Pegadores Híbridos (Rígido + Flexível)",
+        categoria: "Multimaterial & TPU",
+        material: "PLA + TPU 95A",
+        tagClass: "tag-tpu",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/Cellphone_Holder.jpg?width=640",
+        busca: "3D printed dual material PLA TPU phone case",
+        params: [
+          "<strong>Velocidade geral:</strong> 45 mm/s (limitada pelo TPU)",
+          "<strong>Interlock:</strong> Ativar intertravamento mecânico no fatiador",
+          "<strong>Placa PEI:</strong> Aplicar fina camada de cola bastão"
+        ],
+        dica: "A Kobra X suporta combinar PLA e TPU 95A na mesma peça: ideal para capas de celular com traseira rígida e bordas absorvedoras de impacto."
+      },
+      {
+        titulo: "15. Suporte Ergonômico para Notebook / MacBook",
+        categoria: "Tech & Setup Gamer",
+        material: "PETG / PLA+",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_Printed_Works_Display_Stand_-_CUSZ_-_Library_-_20240811.jpg?width=640",
+        busca: "3D printed ergonomic laptop stand",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,24 mm · 4 paredes · 4 top/bottom",
+          "<strong>Preenchimento:</strong> 20% Cubic ou Gyroid",
+          "<strong>Apoio:</strong> Adicionar pés de TPU nos encaixes"
+        ],
+        dica: "Imprima as duas laterais deitadas na mesa de 260×260 mm de uma só vez; para maior firmeza, imprima a barra travessa com folga de 0,2 mm."
+      },
+      {
+        titulo: "16. Organizadores de Gaveta (Talheres e Ferramentas)",
+        categoria: "Casa & Organização",
+        material: "PLA High Speed",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_printed_E8Z-E_test_tube_racks_lab_table.jpg?width=640",
+        busca: "3D printed modular drawer organizer trays",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,28 mm · 2 paredes (largura 0,48 mm)",
+          "<strong>Preenchimento:</strong> 10% Gyroid",
+          "<strong>Velocidade:</strong> 280 – 300 mm/s"
+        ],
+        dica: "Usar altura de camada 0,28 mm com largura de extrusão 0,48 mm reduz o tempo de impressão em até 40% mantendo paredes firmes."
+      },
+      {
+        titulo: "17. Engrenagens, Polias e Buchas Mecânicas",
+        categoria: "Peças Técnicas & Auto",
+        material: "PETG-CF / Nylon",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/Helical_planetary_gear_(40069995811).jpg?width=640",
+        busca: "3D printed mechanical gears pulleys functional",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 5 paredes",
+          "<strong>Preenchimento:</strong> 40% a 50% Gyroid",
+          "<strong>Compensação de furos:</strong> +0,10 a +0,15 mm"
+        ],
+        dica: "Ative 'Arachne' e 'Compensação de furos X-Y' para que eixos e rolamentos encaixem sem precisar lixar o furo interno."
+      },
+      {
+        titulo: "18. Cortadores de Biscoito e Carimbos de Confeitaria",
+        categoria: "Casa & Organização",
+        material: "PLA / PETG",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/Cookies_shaped_with_a_3D_printed_cutter.jpg?width=640",
+        busca: "3D printed cookie cutter embosser stamp",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 3 paredes · Gerador Arachne",
+          "<strong>Acabamento:</strong> Ironing ativado na face do carimbo",
+          "<strong>Preenchimento:</strong> 20% Gyroid"
+        ],
+        dica: "O Ironing deixa o relevo do carimbo liso e evita que a massa grude nas linhas de camada; para uso repetitivo, prefira PETG."
+      },
+      {
+        titulo: "19. Caixas Estanques com Trava e Anel de Vedação",
+        categoria: "Multimaterial & TPU",
+        material: "PETG + TPU 95A",
+        tagClass: "tag-tpu",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D-Printed_Astro_Pi_flight_case.jpg?width=640",
+        busca: "3D printed rugged waterproof box TPU gasket",
+        params: [
+          "<strong>Caixa / Tampa:</strong> PETG · 0,20 mm · 4 paredes · 20% Gyroid",
+          "<strong>Vedação (Gasket):</strong> TPU 95A · 100% infill · 40 mm/s",
+          "<strong>Dobradiças:</strong> Parafusos M3 ou filamento 1,75 mm"
+        ],
+        dica: "Imprima a caixa em PETG e o anel de vedação em TPU 95A na canaleta da tampa para proteger ferramentas, eletrônicos ou carretéis."
+      },
+      {
+        titulo: "20. Fidget Toys e Cubos Infinitos (Print-in-Place)",
+        categoria: "Articulados & Brinquedos",
+        material: "PLA+ / PLA Silk",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3d_printed_cube_n1.jpg?width=640",
+        busca: "3D printed infinity cube fidget toy",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 3 paredes",
+          "<strong>Preenchimento:</strong> 15% Gyroid · Sem brim",
+          "<strong>Pressure Advance:</strong> Calibrado (0,025 – 0,035)"
+        ],
+        dica: "Com o Pressure Advance calibrado na Kobra X, os cantos internos das dobradiças não estufam e o cubo articula solto direto da mesa."
+      },
+      {
+        titulo: "21. Suportes de Parede para Roteador e Mini PC",
+        categoria: "Tech & Setup Gamer",
+        material: "PETG / PLA+",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3Dprint_CNC_control_box.jpg?width=640",
+        busca: "3D printed router wall mount bracket",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 3 a 4 paredes",
+          "<strong>Preenchimento:</strong> 20% Gyroid",
+          "<strong>Suportes:</strong> Tree Slim (somente na placa)"
+        ],
+        dica: "Como roteadores e fontes aquecem continuamente, use PETG para evitar que as abas de fixação cedam com o calor ao longo dos meses."
+      },
+      {
+        titulo: "22. Topos de Bolo e Placas Comemorativas em Relevo",
+        categoria: "Brindes & Decoração",
+        material: "PLA / PLA Silk",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_printed_Emblem.jpg?width=640",
+        busca: "3D printed custom cake topper multicolor name",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 3 paredes",
+          "<strong>Troca de cor:</strong> Por altura de camada (ACE Gen 2)",
+          "<strong>Acabamento:</strong> Ironing nas superfícies superiores"
+        ],
+        dica: "Use troca de cor por altura de camada para criar placas em relevo com zero torre de purga e acabamento de alto contraste."
+      },
+      {
+        titulo: "23. Suportes Automotivos (Celular, Copo e Console)",
+        categoria: "Peças Técnicas & Auto",
+        material: "PETG / PETG-CF",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/Optimierter_Radtr%C3%A4ger.jpg?width=640",
+        busca: "3D printed car cup holder phone mount PETG",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 4 paredes · 5 top/bottom",
+          "<strong>Preenchimento:</strong> 25% Gyroid",
+          "<strong>Material:</strong> Obrigatório PETG ou PETG-CF"
+        ],
+        dica: "O interior de um carro fechado ao sol ultrapassa 70 °C e derrete peças em PLA; o PETG suporta até ~80 °C mantendo a geometria."
+      },
+      {
+        titulo: "24. Adaptadores de Aspirador, Funis e Conexões",
+        categoria: "Peças Técnicas & Auto",
+        material: "PETG",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_printed_adaptor_with_template_follower.jpg?width=640",
+        busca: "3D printed vacuum hose adapter funnel PETG",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 4 paredes · 4 top/bottom",
+          "<strong>Temp. / Ventoinha:</strong> 245 °C · Ventoinha 15%",
+          "<strong>Suportes:</strong> Sem suporte (ângulo de chanfro ≤ 45°)"
+        ],
+        dica: "Imprima em PETG com bico quente (245 °C) e baixa ventilação para máxima adesão entre camadas, evitando que o bocal rache ao encaixar sob pressão."
+      },
+      {
+        titulo: "25. Suporte Universal de Carretel (Spool Holder)",
+        categoria: "Peças Técnicas & Auto",
+        material: "PETG / PLA+",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/Universal_stand-alone_filament_spool_holder_(Fully_3D-printable)_v03.jpg?width=640",
+        busca: "3D printed universal filament spool holder bearings",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 4 paredes",
+          "<strong>Preenchimento:</strong> 25% Gyroid",
+          "<strong>Rolamentos:</strong> Encaixe para 608ZZ (folga 0,2 mm)"
+        ],
+        dica: "Ideal para rolos externos de TPU ou carretéis de papelão que não devem entrar no ACE Gen 2; use PETG para não deformar com o peso de 1 kg."
+      },
+      {
+        titulo: "26. Chaves Ajustáveis e Ferramentas (Print-in-Place)",
+        categoria: "Peças Técnicas & Auto",
+        material: "PETG / PETG-CF",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/Fully_assembled_3D_printable_wrench.jpg?width=640",
+        busca: "3D printed functional adjustable wrench print in place",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 5 paredes",
+          "<strong>Preenchimento:</strong> 40% Cubic ou Gyroid",
+          "<strong>Compensação X-Y:</strong> -0,05 mm para rosca sem-fim livre"
+        ],
+        dica: "Aplique compensação de contorno negativa leve (-0,05 mm) para que o parafuso sem-fim da chave gire livremente logo após sair da mesa."
+      },
+      {
+        titulo: "27. Troféus, Estatuetas e Medalhas Personalizadas",
+        categoria: "Brindes & Decoração",
+        material: "PLA Silk Ouro / Prata",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_Printed_Puchar_Wikipedia_10_cm.stl_12.jpg?width=640",
+        busca: "3D printed gold silk trophy award statue",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,12 – 0,16 mm · 3 paredes",
+          "<strong>Preenchimento:</strong> 15% Lightning (economiza filamento)",
+          "<strong>Velocidade Ext.:</strong> 90 – 110 mm/s (brilho espelhado)"
+        ],
+        dica: "Use infill Lightning na parte superior do troféu e 25% na base para deixar o centro de gravidade baixo e dar sensação de peça pesada."
+      },
+      {
+        titulo: "28. Porta-Escovas e Organizadores de Banheiro",
+        categoria: "Casa & Organização",
+        material: "PETG",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_printed_toothbrush_holder.jpg?width=640",
+        busca: "3D printed bathroom toothbrush holder drain PETG",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 4 paredes · 5 camadas sup.",
+          "<strong>Material:</strong> PETG (resiste à umidade constante)",
+          "<strong>Drenagem:</strong> Furos inferiores de 4 mm sem suporte"
+        ],
+        dica: "O PETG não absorve água nem cria mofo tão fácil quanto o PLA poroso em ambientes úmidos como pias de banheiro e cozinha."
+      },
+      {
+        titulo: "29. Botões (Knobs) de Potenciômetro, Fogão e Áudio",
+        categoria: "Peças Técnicas & Auto",
+        material: "PETG / PLA+",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3d_printed_Knob.webp?width=640",
+        busca: "3D printed replacement rotary knob potentiometer",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,12 – 0,16 mm · 4 paredes",
+          "<strong>Preenchimento:</strong> 30% Gyroid",
+          "<strong>Eixo D / Estriado:</strong> Compensação de furos +0,10 mm"
+        ],
+        dica: "Para botões de fogão ou painéis próximos a fontes de calor, imprima obrigatoriamente em PETG ou ASA para o encaixe do eixo não dilatar."
+      },
+      {
+        titulo: "30. Labirintos 3D e Quebra-Cabeças Mecânicos",
+        categoria: "Articulados & Brinquedos",
+        material: "PLA Multicor",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_PRINTED_MAZE_(8X8).jpg?width=640",
+        busca: "3D printed labyrinth puzzle box toy",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 3 paredes",
+          "<strong>Preenchimento:</strong> 15% Gyroid",
+          "<strong>Troca de cor:</strong> Destaque nos canais e setas (ACE Gen 2)"
+        ],
+        dica: "Ative 'Alisar superfícies superiores (Ironing)' nos trilhos internos do labirinto para que esferas ou pinos deslizem sem atrito."
+      },
+      {
+        titulo: "31. Gabinetes e Cases para Arduino, ESP32 e Relés",
+        categoria: "Tech & Setup Gamer",
+        material: "PETG / PLA+",
+        tagClass: "tag-petg",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/VGA_BOX.jpg?width=640",
+        busca: "3D printed electronics enclosure box ESP32 Arduino",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,20 mm · 3 a 4 paredes",
+          "<strong>Preenchimento:</strong> 20% Grid ou Gyroid",
+          "<strong>Travas Snap-fit:</strong> Imprimir tampa e base deitadas"
+        ],
+        dica: "Travas de encaixe rápido (snap-fit) duram muito mais em PETG porque ele flexiona sem quebrar na hora de abrir o case eletrônico."
+      },
+      {
+        titulo: "32. Maquetes Ferroviárias, Dioramas e Arquitetura",
+        categoria: "Brindes & Decoração",
+        material: "PLA Fosco (Matte)",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/OO_Scale_Signal_Box.jpg?width=640",
+        busca: "3D printed architectural scale model diorama building",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,12 mm · 3 paredes · Arachne",
+          "<strong>Material:</strong> PLA Matte (disfarça linhas de camada)",
+          "<strong>Velocidade Ext.:</strong> 100 mm/s para cantos vivos"
+        ],
+        dica: "O PLA Matte absorve a luz e oculta quase completamente as camadas em tijolos, telhados e fachadas arquitetônicas em escala."
+      },
+      {
+        titulo: "33. Mãos Articuladas, Garras e Modelos Anatômicos",
+        categoria: "Articulados & Brinquedos",
+        material: "PLA+ + TPU 95A",
+        tagClass: "tag-tpu",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3d_printed_hand_prototype_(15643030820).jpg?width=640",
+        busca: "3D printed articulated robotic hand prototype",
+        params: [
+          "<strong>Falanges rígidas:</strong> PLA+ · 0,16 mm · 3 paredes",
+          "<strong>Tendões / Dobradiças:</strong> TPU 95A · 100% infill",
+          "<strong>Suportes:</strong> Tree Slim apenas nos arcos dos dedos"
+        ],
+        dica: "Combine falanges em PLA+ com dobradiças ou pontas antiderrapantes em TPU 95A para dar aderência real ao segurar objetos."
+      },
+      {
+        titulo: "34. Frames de Drone FPV e Suportes de Câmera Action",
+        categoria: "Multimaterial & TPU",
+        material: "TPU 95A / PETG-CF",
+        tagClass: "tag-tpu",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/1st_Air_Cavalry_Brigade_3D-printed_small_unmanned_aircraft_system_(9172027).jpg?width=640",
+        busca: "3D printed FPV drone TPU GoPro camera mount",
+        params: [
+          "<strong>Suporte GoPro / Antena:</strong> TPU 95A · 4 paredes · 30% Gyroid",
+          "<strong>Velocidade / Temp.:</strong> 40 mm/s · Bico 230 °C",
+          "<strong>Suportes:</strong> Tree Slim (remover com alicate de corte)"
+        ],
+        dica: "O TPU 95A impresso a 230 °C e 40 mm/s na Kobra X cria suportes de câmera praticamente indestrutíveis contra quedas e vibrações."
+      },
+      {
+        titulo: "35. Esculturas Geométricas e Sólidos Matemáticos",
+        categoria: "Articulados & Brinquedos",
+        material: "PLA Tricolor / Silk",
+        tagClass: "tag-pla",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D_Printing_and_Mathematics_models.jpg?width=640",
+        busca: "3D printed geometric voronoi sculpture math model",
+        params: [
+          "<strong>Camada / Paredes:</strong> 0,16 mm · 3 paredes",
+          "<strong>Retração:</strong> 0,8 mm @ 40 mm/s (crucial para Voronoi)",
+          "<strong>Ventoinha:</strong> 100% para pontes e arcos vazados"
+        ],
+        dica: "Em peças vazadas estilo Voronoi há centenas de viagens por camada; mantenha o filamento seco e retração calibrada para evitar fiapos internos."
+      },
+      {
+        titulo: "36. Amortecedores, Pés Antivibração e Coxins Lattice",
+        categoria: "Multimaterial & TPU",
+        material: "TPU 95A",
+        tagClass: "tag-tpu",
+        foto: "https://commons.wikimedia.org/wiki/Special:FilePath/3D-printed_Microstructure.jpg?width=640",
+        busca: "3D printed TPU lattice shock absorber damper feet",
+        params: [
+          "<strong>Paredes / Topo:</strong> 2 paredes · 0 camadas sup./inf. (expor colmeia)",
+          "<strong>Preenchimento:</strong> 15% a 25% Gyroid ou Honeycomb",
+          "<strong>Velocidade:</strong> 35 – 45 mm/s · Cola bastão na mesa PEI"
+        ],
+        dica: "Zerar as camadas superiores e inferiores deixa a estrutura interna Gyroid exposta, funcionando como uma mola progressiva sob medida."
+      }
+    ];
+
+    // Renderização Aba 1: Defeitos
+    const lista = document.getElementById("lista");
+    const busca = document.getElementById("busca");
+    const contagem = document.getElementById("count");
+    const vazio = document.getElementById("vazio");
+    const barraBusca = document.getElementById("barra-busca");
+
+    function desenhar(filtro) {
+      const termo = filtro.trim().toLowerCase();
+      lista.innerHTML = "";
+      let total = 0;
+
+      defeitos.forEach(function (d, i) {
+        const texto = (
+          d.titulo + " " + d.sintoma + " " + d.solucao + " " +
+          (d.pla ? "pla " + d.pla : "") + " " +
+          (d.petg ? "petg " + d.petg : "")
+        ).toLowerCase();
+
+        if (termo && texto.indexOf(termo) === -1) return;
+        total++;
+
+        let materiaisHTML = "";
+        if (d.pla || d.petg) {
+          materiaisHTML += '<div class="mat-grid">';
+          if (d.pla) {
+            materiaisHTML +=
+              '<div class="mat-box mat-pla"><span class="mat-badge">PLA</span>' + d.pla + '</div>';
+          }
+          if (d.petg) {
+            materiaisHTML +=
+              '<div class="mat-box mat-petg"><span class="mat-badge">PETG</span>' + d.petg + '</div>';
+          }
+          materiaisHTML += '</div>';
+        }
+
+        const li = document.createElement("li");
+        li.className = "item";
+        li.innerHTML =
+          '<div class="problem">' +
+          '<div class="media-pair">' +
+          '<img class="real-photo" loading="lazy" src="' + d.foto + '" alt="Foto real: ' + d.titulo + '" ' +
+          'onerror="fallbackImg(this, \'' + d.titulo.replace(/'/g, "") + '\')">' +
+          '<svg class="art" viewBox="0 0 120 70" role="img" aria-label="Esquema: ' + d.titulo + '">' + arte[i] + '</svg>' +
+          '</div>' +
+          '<h2><span>' + (i + 1) + '</span>' + d.titulo + '</h2>' +
+          '<p>' + d.sintoma + '</p>' +
+          '<a class="photo" target="_blank" rel="noopener" ' +
+          'href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(d.busca) + '">' +
+          'Mais fotos no Google' +
+          '</a>' +
+          '</div>' +
+          '<div class="solution">' +
+          '<div>' +
+          '<h3>Solução Geral</h3>' +
+          '<p>' + d.solucao + '</p>' +
+          '</div>' +
+          materiaisHTML +
+          '</div>';
+        lista.appendChild(li);
+      });
+
+      contagem.textContent = total + " de " + defeitos.length + " defeitos";
+      vazio.style.display = total === 0 ? "block" : "none";
+    }
+
+    busca.addEventListener("input", function () { desenhar(busca.value); });
+    desenhar("");
+
+    // Renderização Aba 2: 36 Produtos Kobra X
+    const prodGrid = document.getElementById("prod-grid");
+    const buscaProd = document.getElementById("busca-prod");
+    const countProd = document.getElementById("count-prod");
+    const vazioProd = document.getElementById("vazio-prod");
+    const catBtns = document.querySelectorAll("#cat-bar .cat-btn");
+    let categoriaAtiva = "Todos";
+
+    function desenharProdutos() {
+      const termo = buscaProd.value.trim().toLowerCase();
+      prodGrid.innerHTML = "";
+      let total = 0;
+
+      produtosKobraX.forEach(function (p) {
+        if (categoriaAtiva !== "Todos" && p.categoria !== categoriaAtiva) return;
+
+        const texto = (
+          p.titulo + " " + p.categoria + " " + p.material + " " +
+          p.params.join(" ") + " " + p.dica
+        ).toLowerCase();
+
+        if (termo && texto.indexOf(termo) === -1) return;
+        total++;
+
+        const card = document.createElement("article");
+        card.className = "prod-card";
+        card.innerHTML =
+          '<div class="prod-img-wrap">' +
+          '<img class="prod-img" loading="lazy" src="' + p.foto + '" alt="' + p.titulo + '" ' +
+          'onerror="fallbackImg(this, \'' + p.titulo.replace(/'/g, "") + '\')">' +
+          '<span class="prod-cat-chip">' + p.categoria + '</span>' +
+          '</div>' +
+          '<div class="prod-body">' +
+          '<div class="prod-card-head">' +
+          '<h3>' + p.titulo + '</h3>' +
+          '<span class="tag-mat ' + p.tagClass + '">' + p.material + '</span>' +
+          '</div>' +
+          '<ul class="prod-params">' +
+          p.params.map(function (item) { return '<li>' + item + '</li>'; }).join("") +
+          '</ul>' +
+          '<p class="prod-tip"><strong>Dica Kobra X:</strong> ' + p.dica + '</p>' +
+          '<a class="photo-fix" target="_blank" rel="noopener" ' +
+          'href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(p.busca) + '">' +
+          'Ver exemplos reais' +
+          '</a>' +
+          '</div>';
+        prodGrid.appendChild(card);
+      });
+
+      countProd.textContent = total + " de " + produtosKobraX.length + " produtos";
+      vazioProd.style.display = total === 0 ? "block" : "none";
+    }
+
+    buscaProd.addEventListener("input", desenharProdutos);
+
+    catBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        catBtns.forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        categoriaAtiva = btn.getAttribute("data-cat");
+        desenharProdutos();
+      });
+    });
+
+    desenharProdutos();
+
+    // =========================================================================
+    // ABA 3: CALCULADORA REVISADA + 110 CENÁRIOS RÁPIDOS DO CATÁLOGO INTERNET
+    // Todos os cenários armazenam valores TOTAIS DA MESA (Modo Slicer = "mesa")
+    // Kits/Pares/Jogos usam qtd = 1 (1 unidade vendida = 1 kit completo)
+    // Lotes avulsos usam qtd = N peças na mesa (preço unitário = por peça)
+    // Formato da tupla:
+    // [0:cat, 1:nome, 2:qtd, 3:precoKg, 4:pesoMesa, 5:purgaMesa, 6:perda,
+    //  7:horasMesa, 8:minsMesa, 9:watts, 10:minSetup, 11:minPosUnit, 12:insumosUnit,
+    //  13:embUnit, 14:taxaMkt, 15:taxaFixa, 16:imposto, 17:markupPct]
+    // =========================================================================
+    const cenariosCatalogo = [
+      // 1. NFC, Brindes & Personalizados (11 itens)
+      ["1. NFC, Brindes & Personalizados", "Placa NFC Pix / Wi-Fi Balcão Multicor (Lote 2 na mesa)", 2, 120, 85, 8, 8, 2, 10, 135, 10, 8, 2.20, 1.50, 0, 0, 0, 80],
+      ["1. NFC, Brindes & Personalizados", "Chaveiro NFC Redondo / Tag Pet (Lote 8 na mesa)", 8, 115, 72, 9, 8, 1, 50, 135, 12, 3, 1.80, 0.80, 0, 0, 0, 90],
+      ["1. NFC, Brindes & Personalizados", "Cartão de Visita NFC Relevo (Lote 6 na mesa)", 6, 120, 66, 7, 8, 1, 35, 135, 12, 3, 1.90, 0.90, 0, 0, 0, 90],
+      ["1. NFC, Brindes & Personalizados", "Display QR Code + NFC Instagram Mesa (Lote 2)", 2, 120, 110, 10, 8, 2, 45, 135, 10, 8, 2.40, 1.80, 4.99, 0, 0, 80],
+      ["1. NFC, Brindes & Personalizados", "Chaveiro Spotify Code / Link Musical (Lote 10)", 10, 115, 65, 8, 8, 1, 30, 135, 10, 2, 0.50, 0.70, 18, 4.00, 4, 80],
+      ["1. NFC, Brindes & Personalizados", "Chaveiro Nome Personalizado 2 Cores (Lote 10)", 10, 115, 70, 8, 8, 1, 40, 135, 15, 2, 0.45, 0.70, 18, 4.00, 4, 80],
+      ["1. NFC, Brindes & Personalizados", "Topo de Bolo Nome + Idade PLA Silk (2 Cores)", 1, 135, 42, 6, 10, 1, 15, 135, 12, 8, 1.20, 2.20, 18, 4.00, 4, 90],
+      ["1. NFC, Brindes & Personalizados", "Placa Porta / Escritório Relevo Corporativo", 1, 120, 95, 8, 8, 2, 20, 135, 12, 6, 1.50, 2.00, 0, 0, 4, 90],
+      ["1. NFC, Brindes & Personalizados", "Troféu / Medalha Evento PLA Silk Ouro (Lote 2)", 2, 140, 160, 0, 10, 3, 40, 135, 12, 10, 2.50, 2.50, 0, 0, 4, 90],
+      ["1. NFC, Brindes & Personalizados", "Marca-Páginas 3D Relevo Fino (Lote 8 na mesa)", 8, 120, 48, 6, 8, 1, 10, 135, 8, 2, 0.30, 0.80, 18, 4.00, 4, 80],
+      ["1. NFC, Brindes & Personalizados", "Ímã de Geladeira Turístico Multicor (Lote 6)", 6, 120, 78, 9, 8, 1, 55, 135, 10, 3, 0.90, 0.80, 18, 4.00, 4, 85],
+
+      // 2. Articulados & Fidgets (11 itens)
+      ["2. Articulados & Fidgets", "Dummy 13 / Lucky 13 Completo (PETG + PLA)", 1, 125, 48, 0, 12, 2, 15, 145, 10, 18, 0, 1.80, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Dummy 13 Escala 150% Gigante (PETG + PLA)", 1, 125, 135, 0, 12, 4, 50, 145, 12, 25, 0, 3.00, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Dragão Cristal Articulado 45 cm (PLA Silk)", 1, 135, 115, 0, 10, 4, 20, 135, 8, 6, 0, 2.80, 18, 4.00, 4, 80],
+      ["2. Articulados & Fidgets", "Dragão Bebê + Ovo Rosqueável (PLA Dual-Color)", 1, 145, 155, 0, 10, 5, 30, 135, 8, 8, 0, 3.20, 18, 4.00, 4, 80],
+      ["2. Articulados & Fidgets", "Axolote / Lagarto Articulado (Lote 3 na mesa)", 3, 130, 105, 0, 10, 3, 15, 135, 8, 3, 0, 1.50, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Polvo Articulado Clássico (Lote 4 na mesa)", 4, 120, 120, 0, 8, 3, 10, 135, 8, 3, 0, 1.40, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Cubo Infinito Fidget (Lote 4 na mesa)", 4, 125, 112, 0, 10, 2, 50, 135, 8, 3, 0, 1.20, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Cone Espiral Pass-Through Fidget (Lote 4)", 4, 135, 128, 0, 10, 3, 20, 135, 8, 3, 0, 1.50, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Katana Retrátil / Espada Telescópica (PLA+)", 1, 125, 145, 0, 12, 4, 40, 135, 10, 8, 0, 3.00, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Cobra Articulada 60 cm Flexível (PLA Tricolor)", 1, 145, 95, 0, 10, 3, 35, 135, 8, 5, 0, 2.50, 18, 4.00, 4, 85],
+      ["2. Articulados & Fidgets", "Mini Bichos Articulados Chaveiro (Lote 9)", 9, 125, 108, 0, 8, 2, 45, 135, 10, 2, 0.45, 0.80, 18, 4.00, 4, 90],
+
+      // 3. Casa, Cozinha & Gridfinity (11 itens — Kits completos com qtd = 1)
+      ["3. Casa, Cozinha & Gridfinity", "Kit Completo 4 Caixas Gridfinity 2x2 (PLA HS)", 1, 110, 140, 0, 8, 2, 40, 135, 8, 8, 0, 2.50, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Baseplate Magnética Gridfinity 5x5 (Lote 2)", 2, 110, 96, 0, 8, 1, 50, 135, 8, 6, 3.20, 1.80, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Kit Suporte Parede Skadis + 6 Ganchos (PETG)", 1, 125, 165, 0, 10, 3, 50, 155, 10, 8, 1.20, 2.80, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Kit Organizador Gaveta Talheres Modular (3 pçs)", 1, 110, 210, 0, 8, 3, 45, 135, 10, 6, 0, 3.20, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Porta-Cápsulas Café Nespresso / Dolce Gusto", 1, 115, 175, 0, 8, 3, 30, 135, 10, 6, 0.80, 2.80, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Dispenser Pilhas AA/AAA por Gravidade (PLA)", 1, 115, 130, 0, 8, 2, 45, 135, 8, 5, 0, 2.20, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Saboneteira / Porta-Esponja Drenagem (Lote 2)", 2, 125, 110, 0, 8, 2, 20, 155, 8, 4, 0, 1.60, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Kit Completo 4 Cortadores Biscoito + Carimbo", 1, 120, 88, 0, 8, 2, 10, 145, 12, 8, 0, 2.00, 18, 4.00, 4, 85],
+      ["3. Casa, Cozinha & Gridfinity", "Kit 8 Clipes Fechador de Embalagens (PETG)", 1, 125, 72, 0, 8, 1, 45, 155, 8, 6, 0, 1.80, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Suporte Esponja / Rodo Pia Ventosa (Lote 2)", 2, 125, 92, 0, 8, 2, 0, 155, 8, 4, 1.50, 1.50, 18, 4.00, 4, 80],
+      ["3. Casa, Cozinha & Gridfinity", "Porta-Chaves Parede Estilo Garagem Porta Abre", 1, 120, 98, 6, 10, 2, 30, 135, 10, 10, 1.40, 2.20, 18, 4.00, 4, 85],
+
+      // 4. Tech, Setup Gamer & Acessórios (11 itens — Pares e Kits com qtd = 1)
+      ["4. Tech, Setup Gamer & Acessórios", "Suporte Headset + 2 Controles Gamer (PETG/PLA+)", 1, 120, 185, 0, 10, 4, 10, 150, 10, 8, 0.80, 3.20, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Par de Suportes Parede Controle PS5 / Xbox", 1, 120, 96, 0, 8, 2, 15, 150, 8, 6, 1.60, 2.20, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Suporte Vertical Ergonômico Notebook / MacBook", 1, 125, 220, 0, 10, 4, 30, 155, 10, 8, 1.20, 3.50, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Suporte Dobrável Celular / Tablet Bolso (Lote 3)", 3, 125, 114, 0, 10, 2, 35, 155, 8, 4, 0, 1.40, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Dock Carregamento Apple Watch + AirPods", 1, 120, 105, 0, 8, 2, 25, 135, 8, 6, 0.60, 2.00, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Kit 10 Organizadores de Cabos Mesa (PETG)", 1, 125, 65, 0, 8, 1, 25, 155, 8, 6, 2.50, 1.80, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Par de Calhas Organizadoras Fios Sob Mesa (PETG)", 1, 125, 190, 0, 10, 3, 50, 155, 10, 8, 2.00, 3.20, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Suporte Parede Roteador Wi-Fi / Mesh (Lote 2)", 2, 125, 110, 0, 8, 2, 20, 155, 8, 5, 1.10, 2.00, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Suporte Alexa Echo Dot / Pop Parede (Lote 2)", 2, 115, 98, 0, 8, 2, 10, 135, 8, 4, 0, 1.80, 18, 4.00, 4, 80],
+      ["4. Tech, Setup Gamer & Acessórios", "Case Protetor Switch / Steam Deck Cartuchos", 1, 125, 88, 6, 10, 2, 20, 150, 10, 8, 1.40, 1.80, 18, 4.00, 4, 85],
+      ["4. Tech, Setup Gamer & Acessórios", "Kit 4 Keycaps Artesanais Teclado Mecânico", 1, 130, 24, 5, 12, 1, 15, 135, 10, 8, 0, 1.60, 18, 4.00, 4, 100],
+
+      // 5. Iluminação, Litofanias & Lightboxes LED (11 itens)
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Lightbox LED Multicor 4 Cores 20cm (Direto)", 1, 115, 190, 24, 12, 5, 30, 140, 15, 25, 14.50, 4.50, 4.99, 0, 0, 85],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Lightbox LED Gamer / Logo Loja (Shopee/ML)", 1, 115, 195, 25, 12, 5, 40, 140, 15, 25, 14.50, 4.50, 18, 4.00, 4, 80],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Luminária Lua Cheia 3D 15 cm + Base LED", 1, 115, 165, 0, 12, 6, 10, 135, 10, 15, 12.00, 4.00, 18, 4.00, 4, 80],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Quadro Litofania Foto 15x20 + LED (Direto)", 1, 115, 145, 0, 12, 5, 45, 135, 18, 20, 13.50, 4.00, 4.99, 0, 0, 90],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Abajur Espiral Voronoi Moderno + Soquete LED", 1, 125, 180, 0, 10, 4, 50, 135, 10, 15, 16.00, 4.50, 18, 4.00, 4, 80],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Chaveiro Litofania Mini Foto + Argola (Lote 6)", 6, 115, 48, 0, 10, 2, 10, 135, 15, 4, 0.60, 0.90, 18, 4.00, 4, 90],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Luminária Nuvem / Cogumelo Infantil LED Pilha", 1, 115, 135, 8, 10, 3, 50, 135, 10, 12, 8.50, 3.20, 18, 4.00, 4, 80],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Placa Neon LED Fake 'ON AIR' / 'OPEN' Estúdio", 1, 115, 210, 22, 12, 6, 0, 140, 15, 25, 15.50, 4.80, 18, 4.00, 4, 80],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Arandela Parede Geométrica Luz Indireta (PLA)", 1, 120, 170, 0, 10, 4, 15, 135, 10, 15, 14.00, 4.20, 18, 4.00, 4, 80],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Kit 3 Porta-Velas LED Geométricos (Natal/Festa)", 1, 120, 135, 0, 8, 3, 10, 135, 8, 8, 7.50, 2.80, 18, 4.00, 4, 80],
+      ["5. Iluminação, Litofanias & Lightboxes LED", "Difusor / Softbox Flash Fotográfico Sob Medida", 1, 120, 125, 0, 10, 3, 15, 135, 12, 8, 1.50, 2.80, 0, 0, 4, 90],
+
+      // 6. Vasos, Jardim & Decoração (11 itens — Kits/Pares com qtd = 1)
+      ["6. Vasos, Jardim & Decoração", "Vaso Geométrico Espiralado 18 cm (PLA Silk)", 1, 135, 110, 0, 8, 2, 20, 135, 8, 4, 0, 3.00, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Kit 3 Vasos Suculentas Minimalistas (PLA Matte)", 1, 120, 150, 0, 8, 3, 15, 135, 8, 8, 0, 3.20, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Vaso Autoirrigável com Reservatório (PETG)", 1, 125, 195, 0, 10, 4, 30, 155, 10, 6, 0.50, 3.20, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Vaso Robert Plant Bob Esqueleto Sentado (PLA)", 1, 120, 140, 0, 10, 3, 45, 135, 8, 6, 0, 2.80, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Busto / Escultura Estátua Grega Davi 20 cm", 1, 125, 210, 0, 10, 5, 20, 135, 10, 8, 0, 3.80, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Relógio de Parede Minimalista + Máquina Quartzo", 1, 120, 165, 10, 10, 4, 10, 135, 12, 12, 9.50, 3.80, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Kit 6 Porta-Copos Geométricos + Suporte", 1, 120, 145, 8, 8, 3, 25, 135, 10, 8, 0.80, 2.40, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Kit 6 Suportes Invisíveis Parede Vinil / Quadros", 1, 120, 72, 0, 8, 1, 40, 135, 8, 6, 3.50, 1.80, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Par de Aparadores de Livros (Bookend) Silhueta", 1, 120, 180, 0, 8, 3, 50, 135, 8, 6, 1.20, 3.00, 18, 4.00, 4, 80],
+      ["6. Vasos, Jardim & Decoração", "Maquete Arquitetônica / Ferroviária Escala HO", 1, 125, 130, 0, 12, 4, 40, 135, 15, 15, 1.00, 3.00, 0, 0, 4, 95],
+      ["6. Vasos, Jardim & Decoração", "Par de Suportes Parede Espada / Sabre de Luz", 1, 120, 110, 0, 8, 2, 30, 135, 8, 6, 2.00, 2.40, 18, 4.00, 4, 80],
+
+      // 7. Peças Técnicas, Ferramentas & Maker (11 itens)
+      ["7. Peças Técnicas, Ferramentas & Maker", "Suporte Técnico Reforçado PETG-CF (Lote 2)", 2, 185, 140, 0, 10, 3, 10, 165, 15, 10, 1.20, 2.00, 0, 0, 6, 95],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Case Eletrônico Arduino / ESP32 + Relé (Lote 2)", 2, 125, 110, 0, 10, 2, 30, 155, 12, 8, 1.60, 1.80, 18, 4.00, 4, 85],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Par de Suportes Parede Bateria Makita / DeWalt", 1, 130, 135, 0, 10, 3, 0, 155, 10, 6, 2.20, 2.50, 18, 4.00, 4, 80],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Adaptador Mangueira Aspirador / Coletor Pó (PETG)", 1, 125, 95, 0, 10, 2, 20, 155, 15, 8, 0, 2.20, 0, 0, 4, 90],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Engrenagem / Polia Mecânica Reposição (Lote 2)", 2, 185, 76, 0, 12, 2, 15, 165, 18, 10, 0, 1.80, 0, 0, 6, 100],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Suporte Universal Carretel Rolamentos 608ZZ", 1, 125, 125, 0, 10, 2, 50, 155, 10, 10, 4.80, 2.40, 18, 4.00, 4, 80],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Chave Ajustável Funcional Print-in-Place (PETG-CF)", 1, 185, 85, 0, 12, 2, 35, 165, 10, 8, 0, 2.00, 18, 4.00, 4, 85],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Kit 4 Botões (Knobs) Fogão / Potenciômetro (PETG)", 1, 125, 48, 0, 10, 1, 30, 155, 12, 8, 0, 1.80, 18, 4.00, 4, 90],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Gabarito Furação Cavilhas / Dobradiça Marcenaria", 1, 130, 145, 0, 10, 3, 15, 155, 12, 10, 3.50, 2.40, 18, 4.00, 4, 85],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Organizador Brocas / Bits Sextavados Bancada", 1, 120, 115, 0, 8, 2, 30, 135, 8, 5, 0, 2.20, 18, 4.00, 4, 80],
+      ["7. Peças Técnicas, Ferramentas & Maker", "Suporte Parede Furadeira / Parafusadeira (PETG)", 1, 125, 175, 0, 10, 3, 45, 155, 10, 6, 1.50, 2.80, 18, 4.00, 4, 80],
+
+      // 8. Automotivo & Mobilidade (11 itens — Pares e Jogos com qtd = 1)
+      ["8. Automotivo & Mobilidade", "Suporte Celular Saída Ar / Painel Carro (PETG)", 1, 125, 82, 0, 10, 2, 10, 155, 10, 8, 1.80, 2.20, 18, 4.00, 4, 85],
+      ["8. Automotivo & Mobilidade", "Adaptador Porta-Copos Console Automotivo (PETG)", 1, 125, 155, 0, 10, 3, 35, 155, 12, 6, 0.80, 2.80, 18, 4.00, 4, 85],
+      ["8. Automotivo & Mobilidade", "Organizador Moedas / Cartões Console Carro (PETG)", 1, 125, 95, 0, 8, 2, 15, 155, 10, 5, 0, 2.00, 18, 4.00, 4, 85],
+      ["8. Automotivo & Mobilidade", "Par de Ganchos Encosto Cabeça Banco Carro Bolsa", 1, 125, 84, 0, 8, 1, 55, 155, 8, 5, 0, 1.80, 18, 4.00, 4, 80],
+      ["8. Automotivo & Mobilidade", "Kit 4 Travas / Presilhas Quebra-Sol Reposição", 1, 130, 36, 0, 10, 1, 15, 155, 12, 6, 0, 1.60, 18, 4.00, 4, 95],
+      ["8. Automotivo & Mobilidade", "Suporte Controle Portão Quebra-Sol (Lote 2)", 2, 125, 68, 0, 8, 1, 40, 155, 8, 4, 0.50, 1.40, 18, 4.00, 4, 85],
+      ["8. Automotivo & Mobilidade", "Suporte Celular Guidão Bike / Moto (PETG-CF)", 1, 185, 110, 0, 10, 2, 45, 165, 10, 10, 3.20, 2.20, 18, 4.00, 4, 85],
+      ["8. Automotivo & Mobilidade", "Suporte Caramanhola / Garrafa Bicicleta (PETG)", 1, 125, 68, 0, 10, 1, 50, 155, 8, 5, 0.80, 1.80, 18, 4.00, 4, 85],
+      ["8. Automotivo & Mobilidade", "Jogo 4 Tampas Válvula Pneu Personalizadas", 1, 125, 28, 6, 10, 1, 10, 155, 10, 6, 0, 1.50, 18, 4.00, 4, 95],
+      ["8. Automotivo & Mobilidade", "Suporte Tag Pedágio / Sem Parar Para-brisa (Lote 2)", 2, 125, 44, 0, 8, 1, 15, 155, 8, 4, 1.20, 1.20, 18, 4.00, 4, 85],
+      ["8. Automotivo & Mobilidade", "Apoio Copo / Garrafa Térmica Gigante Carro (PETG)", 1, 125, 170, 0, 10, 3, 50, 155, 10, 6, 0.60, 2.80, 18, 4.00, 4, 85],
+
+      // 9. Pet, Cosplay & Datas Sazonais (11 itens)
+      ["9. Pet, Cosplay & Datas Sazonais", "Pingente Identificação Pet QR Code + NFC (Lote 6)", 6, 125, 54, 7, 8, 1, 30, 150, 12, 4, 2.10, 0.90, 18, 4.00, 4, 90],
+      ["9. Pet, Cosplay & Datas Sazonais", "Porta-Saquinho Cata-Caca Coleira Osso (Lote 3)", 3, 120, 105, 0, 8, 2, 20, 135, 8, 5, 1.10, 1.50, 18, 4.00, 4, 80],
+      ["9. Pet, Cosplay & Datas Sazonais", "Comedouro Lento Labirinto Pet Antivoracidade", 1, 125, 220, 0, 10, 4, 40, 155, 10, 6, 1.20, 3.50, 18, 4.00, 4, 80],
+      ["9. Pet, Cosplay & Datas Sazonais", "Máscara / Elmo Cosplay Articulado (PLA+)", 1, 125, 340, 0, 15, 9, 30, 145, 20, 35, 6.50, 5.50, 0, 0, 4, 90],
+      ["9. Pet, Cosplay & Datas Sazonais", "Par de Garras Wolverine / Acessório Cosplay", 1, 125, 160, 0, 10, 4, 10, 145, 10, 14, 0, 3.20, 18, 4.00, 4, 80],
+      ["9. Pet, Cosplay & Datas Sazonais", "Enfeite Árvore de Natal Nome Família (Lote 6)", 6, 130, 72, 8, 8, 1, 45, 135, 12, 3, 0.50, 1.00, 18, 4.00, 4, 85],
+      ["9. Pet, Cosplay & Datas Sazonais", "Presépio Minimalista Moderno 7 Peças (Kit)", 1, 125, 185, 0, 10, 4, 30, 135, 10, 10, 0, 3.20, 18, 4.00, 4, 80],
+      ["9. Pet, Cosplay & Datas Sazonais", "Ovo de Páscoa Surpresa Rosqueável Dragão (Lote 2)", 2, 135, 160, 0, 10, 4, 0, 135, 8, 5, 0, 2.40, 18, 4.00, 4, 80],
+      ["9. Pet, Cosplay & Datas Sazonais", "Abóbora Halloween / Caveira Porta-Doces (PLA)", 1, 120, 175, 0, 10, 4, 15, 135, 8, 6, 0, 3.00, 18, 4.00, 4, 80],
+      ["9. Pet, Cosplay & Datas Sazonais", "Porta-Retrato Dia das Mães / Namorados (Lote 2)", 2, 120, 130, 8, 8, 3, 0, 135, 10, 6, 1.20, 2.00, 18, 4.00, 4, 85],
+      ["9. Pet, Cosplay & Datas Sazonais", "Lembrancinha Maternidade / Batizado (Lote 12)", 12, 120, 96, 8, 8, 2, 20, 135, 15, 2, 0.80, 0.60, 0, 0, 0, 95],
+
+      // 10. Multimaterial & TPU Flexível (11 itens — Kits com qtd = 1)
+      ["10. Multimaterial & TPU Flexível", "Capa Celular Híbrida Rígida + Borda TPU (Kobra X)", 1, 145, 46, 12, 15, 2, 30, 135, 12, 10, 0, 2.00, 18, 4.00, 4, 85],
+      ["10. Multimaterial & TPU Flexível", "Caixa Estanque Rugged PETG + Vedação TPU 95A", 1, 135, 195, 10, 12, 5, 20, 155, 12, 18, 2.40, 3.20, 18, 4.00, 4, 85],
+      ["10. Multimaterial & TPU Flexível", "Suporte GoPro / Câmera Drone FPV TPU (Lote 2)", 2, 155, 68, 0, 10, 2, 40, 135, 10, 8, 0.80, 1.60, 18, 4.00, 4, 90],
+      ["10. Multimaterial & TPU Flexível", "Kit 4 Pés Antivibração Impressora 3D (TPU Lattice)", 1, 155, 92, 0, 10, 3, 10, 135, 8, 8, 0, 2.20, 18, 4.00, 4, 85],
+      ["10. Multimaterial & TPU Flexível", "Tag Bagagem / Mala Viagem Flexível TPU (Lote 4)", 4, 155, 88, 10, 10, 2, 50, 135, 12, 5, 1.20, 1.20, 18, 4.00, 4, 85],
+      ["10. Multimaterial & TPU Flexível", "Pulseira Relógio / Smartwatch Esportiva (Lote 2)", 2, 155, 42, 0, 12, 1, 50, 135, 10, 8, 1.80, 1.40, 18, 4.00, 4, 90],
+      ["10. Multimaterial & TPU Flexível", "Kit 8 Protetores Quina Mesa Infantil Flexível TPU", 1, 155, 80, 0, 8, 2, 35, 135, 8, 8, 4.50, 1.80, 18, 4.00, 4, 85],
+      ["10. Multimaterial & TPU Flexível", "Jogo 4 Rodinhas RC / Robótica Aro PLA + Pneu TPU", 1, 145, 120, 12, 12, 4, 10, 135, 12, 12, 0, 2.50, 0, 0, 4, 95],
+      ["10. Multimaterial & TPU Flexível", "Case Fone Bluetooth / AirPods Flexível (Lote 2)", 2, 155, 52, 0, 12, 2, 0, 135, 8, 5, 0.60, 1.40, 18, 4.00, 4, 85],
+      ["10. Multimaterial & TPU Flexível", "Empunhadura / Grip Ergonômico Ferramenta (PLA+TPU)", 1, 145, 95, 10, 12, 3, 20, 135, 12, 8, 0.80, 2.00, 0, 0, 4, 90],
+      ["10. Multimaterial & TPU Flexível", "Bola Basquete / Futebol Airless Flexível TPU", 1, 165, 240, 0, 15, 8, 40, 135, 12, 10, 0, 4.50, 18, 4.00, 4, 80]
+    ];
+
+    const presetSelect = document.getElementById("preset-select");
+    const presetFilter = document.getElementById("preset-filter");
+    const presetCountBadge = document.getElementById("preset-count-badge");
+    const canalRapido = document.getElementById("c-canal-rapido");
+    const modoSlicerEl = document.getElementById("c-modo-slicer");
+    const tipoLucroEl = document.getElementById("c-tipo-lucro");
+
+    function atualizarRotulosModoSlicer() {
+      const isUnit = modoSlicerEl.value === "unitario";
+      document.getElementById("lbl-peso-peca").textContent = isUnit
+        ? "Peso Fatiado de 1 Unidade (g)"
+        : "Peso Fatiado Total da Mesa (g)";
+      document.getElementById("hint-peso-peca").textContent = isUnit
+        ? "Peso de 1 unidade (a calculadora multiplica pelas unidades)"
+        : "Total da mesa (peças + suportes + brim)";
+      document.getElementById("lbl-horas").textContent = isUnit
+        ? "Tempo de 1 Unidade — Horas"
+        : "Tempo Total da Mesa — Horas";
+      document.getElementById("lbl-mins").textContent = isUnit
+        ? "Tempo de 1 Unidade — Minutos"
+        : "Tempo Total da Mesa — Minutos";
+    }
+
+    function atualizarRotulosTipoLucro() {
+      const isMargem = tipoLucroEl.value === "margem";
+      document.getElementById("lbl-lucro").textContent = isMargem
+        ? "Margem Líquida sobre Venda (%)"
+        : "Markup sobre Custo (%)";
+      document.getElementById("hint-tipo-lucro").textContent = isMargem
+        ? "Ex.: 30% do preço final sobra livre"
+        : "Ex.: 80% sobre o custo de produção";
+    }
+
+    function sincronizarSelectCanal() {
+      const mkt = parseFloat(document.getElementById("c-taxa-mkt").value) || 0;
+      const fixa = parseFloat(document.getElementById("c-taxa-fixa").value) || 0;
+      if (mkt === 0 && fixa === 0) canalRapido.value = "direto";
+      else if (Math.abs(mkt - 4.99) < 0.05 && fixa === 0) canalRapido.value = "cartao";
+      else if (mkt === 18 && fixa === 4) canalRapido.value = "shopee";
+      else if (mkt === 20 && fixa === 4) canalRapido.value = "shopee_fg";
+      else if (mkt === 14 && fixa === 6.5) canalRapido.value = "ml_classico";
+      else if (mkt === 19 && fixa === 6.5) canalRapido.value = "ml_premium";
+      else canalRapido.value = "custom";
+    }
+
+    canalRapido.addEventListener("change", function () {
+      const v = canalRapido.value;
+      const mktEl = document.getElementById("c-taxa-mkt");
+      const fixaEl = document.getElementById("c-taxa-fixa");
+      if (v === "direto") { mktEl.value = "0"; fixaEl.value = "0.00"; }
+      else if (v === "cartao") { mktEl.value = "4.99"; fixaEl.value = "0.00"; }
+      else if (v === "shopee") { mktEl.value = "18"; fixaEl.value = "4.00"; }
+      else if (v === "shopee_fg") { mktEl.value = "20"; fixaEl.value = "4.00"; }
+      else if (v === "ml_classico") { mktEl.value = "14"; fixaEl.value = "6.50"; }
+      else if (v === "ml_premium") { mktEl.value = "19"; fixaEl.value = "6.50"; }
+      calcularCustos();
+    });
+
+    function popularDropdownCenarios(filtro) {
+      const termo = (filtro || "").trim().toLowerCase();
+      const valorAnterior = presetSelect.value;
+      presetSelect.innerHTML = "";
+
+      const grupos = {};
+      let visiveis = 0;
+
+      cenariosCatalogo.forEach(function (item, idx) {
+        const cat = item[0];
+        const nome = item[1];
+        const textoBusca = (cat + " " + nome).toLowerCase();
+        if (termo && textoBusca.indexOf(termo) === -1) return;
+
+        visiveis++;
+        if (!grupos[cat]) grupos[cat] = [];
+        grupos[cat].push({ idx: idx, nome: nome, qtd: item[2], peso: item[4], h: item[7], m: item[8] });
+      });
+
+      if (visiveis === 0) {
+        const optEmpty = document.createElement("option");
+        optEmpty.value = "";
+        optEmpty.textContent = "Nenhum cenário encontrado para esse filtro...";
+        presetSelect.appendChild(optEmpty);
+      } else {
+        Object.keys(grupos).forEach(function (cat) {
+          const og = document.createElement("optgroup");
+          og.label = cat + " (" + grupos[cat].length + ")";
+          grupos[cat].forEach(function (entry) {
+            const opt = document.createElement("option");
+            opt.value = String(entry.idx);
+            opt.textContent =
+              (entry.idx + 1) + ". " + entry.nome +
+              " [" + entry.qtd + " un. · " + entry.peso + "g · " + entry.h + "h" +
+              (entry.m < 10 ? "0" + entry.m : entry.m) + "]";
+            og.appendChild(opt);
+          });
+          presetSelect.appendChild(og);
+        });
+      }
+
+      if (valorAnterior && presetSelect.querySelector('option[value="' + valorAnterior + '"]')) {
+        presetSelect.value = valorAnterior;
+      }
+
+      presetCountBadge.textContent =
+        visiveis === cenariosCatalogo.length
+          ? cenariosCatalogo.length + " variações prontas"
+          : visiveis + " de " + cenariosCatalogo.length + " variações";
+    }
+
+    function aplicarCenarioPorIndice(idx) {
+      const c = cenariosCatalogo[idx];
+      if (!c) return;
+
+      modoSlicerEl.value = "mesa";
+      atualizarRotulosModoSlicer();
+
+      document.getElementById("c-nome").value = c[1];
+      document.getElementById("c-qtd").value = c[2];
+      document.getElementById("c-preco-kg").value = c[3];
+      document.getElementById("c-peso-peca").value = c[4];
+      document.getElementById("c-peso-purga").value = c[5];
+      document.getElementById("c-perda").value = c[6];
+      document.getElementById("c-horas").value = c[7];
+      document.getElementById("c-mins").value = c[8];
+      document.getElementById("c-watts").value = c[9];
+      document.getElementById("c-min-setup").value = c[10];
+      document.getElementById("c-min-pos").value = c[11];
+      document.getElementById("c-insumos").value = c[12].toFixed(2);
+      document.getElementById("c-emb").value = c[13].toFixed(2);
+
+      if (!document.getElementById("c-lock-canal").checked) {
+        document.getElementById("c-taxa-mkt").value = c[14];
+        document.getElementById("c-taxa-fixa").value = c[15].toFixed(2);
+        document.getElementById("c-imposto").value = c[16];
+        tipoLucroEl.value = "markup";
+        atualizarRotulosTipoLucro();
+        document.getElementById("c-lucro").value = c[17];
+        sincronizarSelectCanal();
+      }
+
+      calcularCustos();
+    }
+
+    presetFilter.addEventListener("input", function () {
+      popularDropdownCenarios(presetFilter.value);
+      if (presetSelect.value !== "") {
+        aplicarCenarioPorIndice(parseInt(presetSelect.value, 10));
+      }
+    });
+
+    presetSelect.addEventListener("change", function () {
+      if (presetSelect.value !== "") {
+        aplicarCenarioPorIndice(parseInt(presetSelect.value, 10));
+      }
+    });
+
+    modoSlicerEl.addEventListener("change", function () {
+      atualizarRotulosModoSlicer();
+      calcularCustos();
+    });
+
+    tipoLucroEl.addEventListener("change", function () {
+      const lucroInput = document.getElementById("c-lucro");
+      if (tipoLucroEl.value === "margem" && parseFloat(lucroInput.value) > 50) {
+        lucroInput.value = "30";
+      } else if (tipoLucroEl.value === "markup" && parseFloat(lucroInput.value) <= 40) {
+        lucroInput.value = "80";
+      }
+      atualizarRotulosTipoLucro();
+      calcularCustos();
+    });
+
+    function brl(v) {
+      if (!isFinite(v) || isNaN(v)) return "R$ 0,00";
+      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function val(id) {
+      const n = parseFloat(document.getElementById(id).value);
+      return isNaN(n) || n < 0 ? 0 : n;
+    }
+
+    function calcularCustos() {
+      const qtd = Math.max(1, Math.floor(val("c-qtd")));
+      const isUnitMode = modoSlicerEl.value === "unitario";
+
+      const precoKg = val("c-preco-kg");
+      const pesoInformado = val("c-peso-peca");
+      const pesoPurgaMesa = val("c-peso-purga");
+      const perdaPct = val("c-perda") / 100;
+
+      // Normaliza peso e tempo para o total da mesa e unitário
+      const pesoMesaPecas = isUnitMode ? (pesoInformado * qtd) : pesoInformado;
+      const gramasMesaComPerda = (pesoMesaPecas + pesoPurgaMesa) * (1 + perdaPct);
+      const gramasUnit = gramasMesaComPerda / qtd;
+      const custoFilamentoUnit = (gramasUnit / 1000) * precoKg;
+
+      const horasInf = val("c-horas");
+      const minsInf = val("c-mins");
+      const tempoInformadoHoras = horasInf + (minsInf / 60);
+      const tempoMesaHoras = isUnitMode ? (tempoInformadoHoras * qtd) : tempoInformadoHoras;
+      const tempoUnitHoras = tempoMesaHoras / qtd;
+
+      // 2. Energia elétrica
+      const watts = val("c-watts");
+      const tarifaKwh = val("c-kwh");
+      const kwhMesa = (watts / 1000) * tempoMesaHoras;
+      const kwhUnit = kwhMesa / qtd;
+      const custoEnergiaUnit = kwhUnit * tarifaKwh;
+
+      // 3. Depreciação + Manutenção
+      const valorImp = val("c-valor-imp");
+      const vidaHoras = Math.max(1, val("c-vida-horas"));
+      const manutHora = val("c-manut-hora");
+      const custoHoraMaquina = (valorImp / vidaHoras) + manutHora;
+      const custoMaquinaUnit = custoHoraMaquina * tempoUnitHoras;
+
+      // 4. Mão de obra ativa
+      const valorHoraTrab = val("c-hora-trab");
+      const minSetupMesa = val("c-min-setup");
+      const minPosUnit = val("c-min-pos");
+      const minTrabUnit = (minSetupMesa / qtd) + minPosUnit;
+      const custoMaoObraUnit = (minTrabUnit / 60) * valorHoraTrab;
+
+      // 5. Insumos + Embalagem
+      const custoExtrasUnit = val("c-insumos") + val("c-emb");
+
+      // Custo Total de Produção Unitário (Fábrica)
+      const custoTotalUnit =
+        custoFilamentoUnit +
+        custoEnergiaUnit +
+        custoMaquinaUnit +
+        custoMaoObraUnit +
+        custoExtrasUnit;
+
+      // 6. Precificação com Gross-Up
+      const taxaMktPct = val("c-taxa-mkt") / 100;
+      const taxaFixa = val("c-taxa-fixa");
+      const impostoPct = val("c-imposto") / 100;
+      const lucroInputPct = val("c-lucro") / 100;
+      const tipoLucro = tipoLucroEl.value;
+
+      const deducoesCanal = taxaMktPct + impostoPct;
+      const alertaEl = document.getElementById("r-alerta");
+
+      let precoVendaUnit = 0;
+      let precoMinimoCanal = 0;
+      let erroFormula = false;
+
+      if (deducoesCanal >= 0.90) {
+        erroFormula = true;
+        alertaEl.className = "alert-box";
+        alertaEl.textContent =
+          "Atenção: Comissão + Impostos somam " + (deducoesCanal * 100).toFixed(1) + "%. Reduza as taxas.";
+      } else {
+        precoMinimoCanal = (custoTotalUnit + taxaFixa) / (1 - deducoesCanal);
+
+        if (tipoLucro === "markup") {
+          const lucroAlvoUnit = custoTotalUnit * lucroInputPct;
+          precoVendaUnit = (custoTotalUnit + lucroAlvoUnit + taxaFixa) / (1 - deducoesCanal);
+        } else {
+          const somaTotal = deducoesCanal + lucroInputPct;
+          if (somaTotal >= 0.95) {
+            erroFormula = true;
+            alertaEl.className = "alert-box";
+            alertaEl.textContent =
+              "Atenção: Comissão + Impostos + Margem Líquida somam " + (somaTotal * 100).toFixed(1) +
+              "%. Na margem sobre venda, a soma deve ser menor que 95%.";
+          } else {
+            precoVendaUnit = (custoTotalUnit + taxaFixa) / (1 - somaTotal);
+          }
+        }
+      }
+
+      if (erroFormula) {
+        precoVendaUnit = precoMinimoCanal || (custoTotalUnit + taxaFixa);
+      }
+
+      const taxasEImpostosUnit = (precoVendaUnit * deducoesCanal) + taxaFixa;
+      const lucroLiquidoUnit = precoVendaUnit - custoTotalUnit - taxasEImpostosUnit;
+      const ganhoTotalSeu = lucroLiquidoUnit + custoMaoObraUnit;
+      const lucroPorHoraMaq = tempoUnitHoras > 0 ? (lucroLiquidoUnit / tempoUnitHoras) : 0;
+      const pecasPayback = lucroLiquidoUnit > 0 ? Math.ceil(valorImp / lucroLiquidoUnit) : 0;
+      const custoPorGrama = gramasUnit > 0 ? (custoFilamentoUnit / gramasUnit) : 0;
+      const margemRealVendaPct = precoVendaUnit > 0 ? (lucroLiquidoUnit / precoVendaUnit) * 100 : 0;
+      const markupRealCustoPct = custoTotalUnit > 0 ? (lucroLiquidoUnit / custoTotalUnit) * 100 : 0;
+
+      if (!erroFormula) {
+        if (lucroLiquidoUnit <= 0.01) {
+          alertaEl.className = "alert-box";
+          alertaEl.textContent =
+            "Alerta de empate: com lucro 0%, você apenas cobre custos e taxas sem reserva para crescer ou comprar novos equipamentos.";
+        } else if (custoMaoObraUnit === 0) {
+          alertaEl.className = "alert-box";
+          alertaEl.textContent =
+            "Cuidado: sua mão de obra está zerada. Lembre-se de cobrar pelo tempo que você gasta fatiando, removendo suportes e embalando.";
+        } else if (lucroPorHoraMaq < 2.5 && tempoUnitHoras >= 2) {
+          alertaEl.className = "alert-box";
+          alertaEl.textContent =
+            "Peça longa com retorno baixo por hora de máquina (" + brl(lucroPorHoraMaq) +
+            "/h). Considere imprimir mais peças por mesa ou ajustar o lucro.";
+        } else {
+          alertaEl.className = "alert-box alert-ok";
+          alertaEl.textContent =
+            "Precificação saudável: cobre 100% dos custos ocultos, remunera seu tempo ativo e gera " +
+            brl(lucroLiquidoUnit) + " de lucro líquido livre por unidade.";
+        }
+      }
+
+      // Atualizar DOM
+      document.getElementById("r-preco-venda").textContent = brl(precoVendaUnit);
+      document.getElementById("r-custo-zero").textContent = brl(custoTotalUnit);
+      document.getElementById("r-min-canal").textContent = brl(precoMinimoCanal);
+      document.getElementById("r-lucro-liq").textContent = brl(lucroLiquidoUnit);
+      document.getElementById("r-ganho-total").textContent = brl(ganhoTotalSeu);
+
+      document.getElementById("r-gramas").textContent = gramasUnit.toFixed(1) + " g";
+      document.getElementById("r-filamento").textContent = brl(custoFilamentoUnit);
+      document.getElementById("r-kwh-usado").textContent = kwhUnit.toFixed(2) + " kWh";
+      document.getElementById("r-energia").textContent = brl(custoEnergiaUnit);
+      document.getElementById("r-horas-unit").textContent = tempoUnitHoras.toFixed(2) + " h";
+      document.getElementById("r-maquina").textContent = brl(custoMaquinaUnit);
+      document.getElementById("r-insumos").textContent = brl(custoExtrasUnit);
+      document.getElementById("r-min-unit").textContent = Math.round(minTrabUnit) + " min";
+      document.getElementById("r-mao-obra").textContent = brl(custoMaoObraUnit);
+      document.getElementById("r-custo-sub").textContent = brl(custoTotalUnit);
+      document.getElementById("r-taxas").textContent = brl(taxasEImpostosUnit);
+      document.getElementById("r-lucro-det").textContent = brl(lucroLiquidoUnit);
+      document.getElementById("r-margem-real").textContent = margemRealVendaPct.toFixed(1) + "%";
+      document.getElementById("r-markup-real").textContent = markupRealCustoPct.toFixed(0) + "%";
+
+      document.getElementById("r-lucro-hora-maq").textContent = brl(lucroPorHoraMaq) + "/h";
+      document.getElementById("r-custo-g").textContent = brl(custoPorGrama) + "/g";
+      document.getElementById("r-payback").textContent = pecasPayback > 0 ? pecasPayback + " un." : "—";
+      document.getElementById("r-lote-qtd").textContent = qtd;
+      document.getElementById("r-peso-mesa-tot").textContent = gramasMesaComPerda.toFixed(0) + " g";
+      const hMesaInt = Math.floor(tempoMesaHoras);
+      const mMesaInt = Math.round((tempoMesaHoras - hMesaInt) * 60);
+      document.getElementById("r-tempo-mesa-tot").textContent =
+        hMesaInt + "h" + (mMesaInt < 10 ? "0" + mMesaInt : mMesaInt);
+      document.getElementById("r-lote-total").textContent = brl(precoVendaUnit * qtd);
+
+      const totalBarra = Math.max(0.01, precoVendaUnit);
+      const pHard = ((custoFilamentoUnit + custoEnergiaUnit + custoMaquinaUnit) / totalBarra) * 100;
+      const pSoft = ((custoMaoObraUnit + custoExtrasUnit) / totalBarra) * 100;
+      const pTax = (taxasEImpostosUnit / totalBarra) * 100;
+      const pLucro = Math.max(0, (lucroLiquidoUnit / totalBarra) * 100);
+
+      document.getElementById("r-bar").innerHTML =
+        '<div style="width:' + pHard.toFixed(1) + '%;background:#0b5d8f" title="Material, Energia e Máquina"></div>' +
+        '<div style="width:' + pSoft.toFixed(1) + '%;background:#7c3aed" title="Mão de Obra e Insumos"></div>' +
+        '<div style="width:' + pTax.toFixed(1) + '%;background:#a8480b" title="Taxas e Impostos"></div>' +
+        '<div style="width:' + pLucro.toFixed(1) + '%;background:#0d6b62" title="Lucro Líquido"></div>';
+    }
+
+    document.querySelectorAll("#panel-calc .calc-input").forEach(function (el) {
+      if (el.id !== "preset-filter") {
+        el.addEventListener("input", function () {
+          if (el.id === "c-taxa-mkt" || el.id === "c-taxa-fixa") {
+            sincronizarSelectCanal();
+          }
+          calcularCustos();
+        });
+      }
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", function () {
+      document.getElementById("c-lock-canal").checked = false;
+      presetFilter.value = "";
+      popularDropdownCenarios("");
+      presetSelect.value = "0";
+      document.getElementById("c-kwh").value = "0.92";
+      document.getElementById("c-valor-imp").value = "2800";
+      document.getElementById("c-vida-horas").value = "3000";
+      document.getElementById("c-manut-hora").value = "0.45";
+      document.getElementById("c-hora-trab").value = "30";
+      aplicarCenarioPorIndice(0);
+    });
+
+    document.getElementById("btn-copiar").addEventListener("click", function () {
+      const nome = document.getElementById("c-nome").value || "Peça 3D";
+      const qtd = document.getElementById("r-lote-qtd").textContent;
+      const unit = document.getElementById("r-preco-venda").textContent;
+      const total = document.getElementById("r-lote-total").textContent;
+      const custo = document.getElementById("r-custo-zero").textContent;
+      const minCanal = document.getElementById("r-min-canal").textContent;
+      const lucro = document.getElementById("r-lucro-liq").textContent;
+
+      const texto =
+        "ORÇAMENTO IMPRESSÃO 3D — " + nome + "\n" +
+        "• Quantidade: " + qtd + " un.\n" +
+        "• Valor Unitário: " + unit + "\n" +
+        "• Valor Total do Lote: " + total + "\n" +
+        "------------------------------\n" +
+        "[Controle Interno: Custo Produção " + custo + "/un. | Empate Canal " + minCanal + "/un. | Lucro Líquido " + lucro + "/un.]";
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto);
+      }
+      const btn = document.getElementById("btn-copiar");
+      const orig = btn.textContent;
+      btn.textContent = "Resumo Copiado!";
+      setTimeout(function () { btn.textContent = orig; }, 1800);
+    });
+
+    popularDropdownCenarios("");
+    aplicarCenarioPorIndice(0);
+
+    // Controle das Abas Principais
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        tabBtns.forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+        tabPanels.forEach(function (p) { p.hidden = true; });
+
+        btn.setAttribute("aria-selected", "true");
+        const targetId = btn.getAttribute("aria-controls");
+        document.getElementById(targetId).hidden = false;
+
+        barraBusca.style.display = (targetId === "panel-defeitos") ? "flex" : "none";
+      });
+    });
+  </script>
+
+</body>
+
+</html> 

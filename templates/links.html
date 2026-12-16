@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Links Úteis para Impressão 3D · Anycubic, Modelos, Softwares{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Links Úteis para Impressão 3D</h1>
+  <p>Comunidades, repositórios de modelos STL gratuitos, softwares fatiadores, tutoriais técnicos e lojas oficiais selecionadas para makers brasileiros.</p>
+</section>
+
+<div class="toolbar">
+  <div class="filtros" id="filtros-links">
+    <button type="button" class="chip active" data-cat="">Todos</button>
+    <button type="button" class="chip" data-cat="Comunidade">👥 Comunidades</button>
+    <button type="button" class="chip" data-cat="Modelos 3D">📦 Modelos 3D (STL)</button>
+    <button type="button" class="chip" data-cat="Software">💻 Fatiadores / Softwares</button>
+    <button type="button" class="chip" data-cat="Tutorial">🎥 Tutoriais & Dicas</button>
+    <button type="button" class="chip" data-cat="Loja">🛒 Lojas & Fabricantes</button>
+    <button type="button" class="chip" data-cat="Referência">📚 Referência Técnica</button>
+    <button type="button" class="chip" data-cat="Ferramentas">🛠️ Ferramentas & IA</button>
+  </div>
+</div>
+
+<div class="busca-ofertas-bar">
+  <input type="text" id="busca-links-texto" placeholder="🔍 Filtrar links (ex: Anycubic, Printables, Cura, OrcaSlicer, Kobra, Resina)..." class="input-busca">
+</div>
+
+<div id="lista-links" class="cards-links"></div>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Filamentos 3D · Calculadora & Precificação{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('apresentacao') }}">
+      <span class="logo">◍</span> Filamentos 3D
+    </a>
+    <nav>
+      <a href="{{ url_for('apresentacao') }}" class="{{ 'active' if request.endpoint == 'apresentacao' }}">🏠 Início</a>
+      <a href="{{ url_for('pagina_calculadora') }}" class="{{ 'active' if request.endpoint == 'pagina_calculadora' }}">🧮 Calculadora & Venda</a>
+      <a href="{{ url_for('pagina_guia_materiais') }}" class="{{ 'active' if request.endpoint == 'pagina_guia_materiais' }}">📖 Guia de Materiais</a>
+      <a href="{{ url_for('pagina_problemas') }}" class="{{ 'active' if request.endpoint == 'pagina_problemas' }}">🛠️ Problemas & Kobra X</a>
+      <a href="{{ url_for('pagina_links') }}" class="{{ 'active' if request.endpoint == 'pagina_links' }}">🔗 Links Úteis</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <span>Filamentos 3D · Precificação profissional de peças, guia de materiais e links úteis para makers</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

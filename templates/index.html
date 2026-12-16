@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Calculadora de Filamento & Precificação 3D{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Calculadora & Precificação de Impressão 3D</h1>
+  <p>
+    Informe o <strong>peso da peça em gramas</strong> e o <strong>preço do quilo</strong>.
+    O sistema calcula automaticamente o <strong>custo de produção</strong>, a <strong>energia gasta</strong>, a <strong>depreciação da impressora</strong> e o <strong>valor de venda recomendado</strong> com seu lucro líquido.
+  </p>
+</section>
+
+<section class="card calc">
+  <h2>Dados da impressão</h2>
+  <form id="form-calcular" class="form">
+
+    <fieldset class="form-grupo">
+      <legend class="grupo-titulo">📦 Peça &amp; Material</legend>
+      <label>
+        Nome da impressão (opcional)
+        <input type="text" name="nome" placeholder="Ex.: Suporte de Headset, Vaso Hexagonal, Action Figure" maxlength="80">
+      </label>
+
+      <div class="row">
+        <label>
+          Peso da peça (g)
+          <input type="number" name="peso_g" min="0.01" step="0.01" placeholder="Ex.: 85" required>
+        </label>
+        <label>
+          Preço do quilo / litro (R$)
+          <input type="number" name="preco_kg" min="0.01" step="0.01" placeholder="Ex.: 120" required>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Tipo de material
+          <select name="tipo">
+            <option value="PLA">PLA (Padrão e fácil)</option>
+            <option value="PETG">PETG (Resistente e mecânico)</option>
+            <option value="ABS">ABS (Térmico e industrial)</option>
+            <option value="TPU">TPU (Flexível / borracha)</option>
+            <option value="ASA">ASA (Resistente UV / externo)</option>
+            <option value="NYLON">Nylon / PA (Industrial / tenaz)</option>
+            <option value="PC">PC (Policarbonato)</option>
+            <option value="RESINA">Resina UV (Anycubic Photon, SLA)</option>
+          </select>
+        </label>
+        <label>
+          Diâmetro do filamento
+          <select name="diametro_mm">
+            <option value="1.75">1,75 mm (Padrão Brasil)</option>
+            <option value="2.85">2,85 mm</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="form-grupo">
+      <legend class="grupo-titulo">💰 Precificação</legend>
+      <div class="row">
+        <label>
+          Margem de lucro desejada (%)
+          <input type="number" name="margem_lucro" id="calc-margem-lucro" step="5" value="100" placeholder="100">
+        </label>
+        <div class="atalhos-margem-wrap">
+          <span class="rotulo-atalho">Atalhos rápidos de margem:</span>
+          <div class="chips-margem">
+            <button type="button" class="chip-margem" data-margem="50">50% (1,5x)</button>
+            <button type="button" class="chip-margem active" data-margem="100">100% (2x Padrão)</button>
+            <button type="button" class="chip-margem" data-margem="200">200% (3x 3D)</button>
+            <button type="button" class="chip-margem" data-margem="300">300% (4x Premium)</button>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Custos avançados opcionais (energia, tempo, depreciação, falhas, acabamento) -->
+    <details class="custos-avancados">
+      <summary>⚡ Custos de produção (energia, depreciação, falhas) - <em>Opcional</em></summary>
+      <div class="custos-avancados-grid">
+        <label>
+          Tempo de impressão (horas)
+          <input type="number" name="tempo_horas" min="0" step="0.1" placeholder="Ex.: 4.5">
+          <span class="dica-campo">Tempo indicado pelo seu fatiador (ex: Cura, Orca, Bambu Studio)</span>
+        </label>
+        <label>
+          Potência média da impressora (W)
+          <input type="number" name="potencia_w" min="10" step="10" value="150" placeholder="150">
+          <span class="dica-campo">Em média 120W a 200W para impressoras FDM</span>
+        </label>
+        <label>
+          Custo da energia (R$ por kWh)
+          <input type="number" name="custo_kwh" min="0.01" step="0.01" value="0.85" placeholder="0.85">
+          <span class="dica-campo">Média da tarifa residencial no Brasil</span>
+        </label>
+        <label>
+          Taxa de segurança para falhas (%)
+          <input type="number" name="taxa_falha_pct" min="0" max="100" step="1" value="5" placeholder="5">
+          <span class="dica-campo">Reserva para bico entupido, testes e perdas</span>
+        </label>
+        <label>
+          Preço de compra da impressora (R$)
+          <input type="number" name="preco_impressora" min="0" step="10" value="0" placeholder="Ex.: 1500">
+          <span class="dica-campo">Valor pago na máquina (usado para calcular a depreciação)</span>
+        </label>
+        <label>
+          Vida útil da impressora (horas)
+          <input type="number" name="vida_util_horas" min="0" step="100" value="0" placeholder="Ex.: 10000">
+          <span class="dica-campo">Custo da impressão ÷ vida útil: ex: 1000h a 10000h conforme manutenção</span>
+        </label>
+        <label>
+          Custos extras (R$)
+          <input type="number" name="custos_adicionais" min="0" step="0.1" value="0" placeholder="0.00">
+          <span class="dica-campo">Parafusos, ímãs, lixa, primer, embalagem</span>
+        </label>
+      </div>
+    </details>
+
+    <button type="submit" class="btn primary btn-calcular">🧮 Calcular valor de venda</button>
+  </form>
+
+  <div id="resultado" class="resultado oculto"></div>
+  <div id="acoes-resultado" class="acoes oculto">
+    <button id="btn-salvar" class="btn primary">💾 Salvar no histórico</button>
+    <button id="btn-copiar-whatsapp" class="btn" title="Copia mensagem formatada para enviar pelo WhatsApp">📱 Copiar orçamento p/ WhatsApp</button>
+    <button id="btn-imprimir" class="btn ghost">🖨️ Imprimir / PDF</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-topo-acoes">
+    <div>
+      <h2>Histórico de impressões</h2>
+      <p class="muted">Acompanhe suas peças impressas, faturamento e lucro acumulado.</p>
+    </div>
+    <div class="botoes-topo-hist">
+      <a href="/api/historico/exportar.csv" class="btn ghost" download>📥 Exportar CSV</a>
+    </div>
+  </div>
+
+  <div id="estatisticas-historico" class="stats-grid"></div>
+
+  <div class="busca-tabela-wrap">
+    <input type="text" id="filtro-historico" placeholder="🔍 Filtrar histórico por nome da peça ou material..." class="input-busca">
+  </div>
+
+  <div id="historico" class="historico">
+    <p class="muted">Carregando histórico…</p>
+  </div>
+</section>
+{% endblock %}

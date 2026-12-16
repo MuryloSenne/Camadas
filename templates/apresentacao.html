@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Filamentos 3D · Precificação de Impressão 3D{% endblock %}
+{% block content %}
+<section class="apresentacao">
+
+  <div class="apresentacao-heroi">
+    <span class="apresentacao-logo" aria-hidden="true">◍</span>
+    <p class="apresentacao-selo">Calculadora · Precificação · Makers</p>
+    <h1>Filamentos <span>3D</span></h1>
+    <p class="apresentacao-sub">
+      Tudo o que você precisa para <strong>precificar suas impressões 3D com precisão</strong>:
+      custo real de produção, energia elétrica, depreciação da impressora, lucro por peça
+      e histórico completo do seu faturamento.
+    </p>
+
+    <div class="apresentacao-acoes">
+      <a class="btn primary btn-entrar" href="{{ url_for('pagina_calculadora') }}">
+        🚀 Entrar na aplicação
+      </a>
+      <a class="btn ghost" href="{{ url_for('pagina_guia_materiais') }}">📖 Ver guia de materiais</a>
+    </div>
+
+    <ul class="apresentacao-mini">
+      <li>✓ 100% grátis</li>
+      <li>✓ Sem cadastro</li>
+      <li>✓ Funciona no celular</li>
+    </ul>
+  </div>
+
+  <div class="apresentacao-destaques">
+    <article class="destaque-card">
+      <span class="destaque-emoji">🧮</span>
+      <h2>Calculadora &amp; Precificação</h2>
+      <p>Informe o peso da peça e o preço do quilo: custo, energia, falhas e <strong>valor de venda recomendado</strong> com sua margem de lucro.</p>
+    </article>
+
+    <article class="destaque-card">
+      <span class="destaque-emoji">📊</span>
+      <h2>Histórico &amp; Estatísticas</h2>
+      <p>Salve cada impressão e acompanhe peças produzidas, filamento consumido, faturamento e <strong>lucro acumulado</strong>.</p>
+    </article>
+
+    <article class="destaque-card">
+      <span class="destaque-emoji">🆚</span>
+      <h2>Comparador de Filamentos</h2>
+      <p>Descubra qual material fica <strong>mais barato</strong> para a mesma peça e quanto você economiza escolhendo o rolo certo.</p>
+    </article>
+
+    <article class="destaque-card">
+      <span class="destaque-emoji">💧</span>
+      <h2>Calculadora de Resina</h2>
+      <p>Custo por peça em resina UV (SLA/DLP), rendimento por litro e custo total do lote, já com o desperdício.</p>
+    </article>
+
+    <article class="destaque-card">
+      <span class="destaque-emoji">📦</span>
+      <h2>Compras de Filamento</h2>
+      <p>Registre quanto você pagou em cada rolo e use o <strong>custo real por grama</strong> na precificação, em vez de estimativas.</p>
+    </article>
+
+    <article class="destaque-card">
+      <span class="destaque-emoji">📖</span>
+      <h2>Guia &amp; Links Úteis</h2>
+      <p>Temperaturas, mesa e ventoinha para cada material, mais uma curadoria de softwares, repositórios STL e comunidades.</p>
+    </article>
+  </div>
+
+</section>
+{% endblock %}

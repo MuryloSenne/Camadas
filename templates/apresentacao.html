@@ -1,69 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Filamentos 3D · Precificação de Impressão 3D{% endblock %}
+{% block title %}Camadas · Precificação e Gestão de Impressão 3D{% endblock %}
 {% block content %}
 <section class="apresentacao">
-
   <div class="apresentacao-heroi">
-    <span class="apresentacao-logo" aria-hidden="true">◍</span>
-    <p class="apresentacao-selo">Calculadora · Precificação · Makers</p>
-    <h1>Filamentos <span>3D</span></h1>
+    <p class="apresentacao-selo">Precificação &amp; Produção 3D</p>
+    <h1>Calcule o custo real e o preço de venda das suas peças.</h1>
     <p class="apresentacao-sub">
-      Tudo o que você precisa para <strong>precificar suas impressões 3D com precisão</strong>:
-      custo real de produção, energia elétrica, depreciação da impressora, lucro por peça
-      e histórico completo do seu faturamento.
+      Ferramenta prática para quem imprime em FDM ou resina: considera peso do fatiador,
+      preço real dos seus rolos, energia elétrica, depreciação da máquina, margem de falha
+      e histórico de orçamentos.
     </p>
 
     <div class="apresentacao-acoes">
-      <a class="btn primary btn-entrar" href="{{ url_for('pagina_calculadora') }}">
-        🚀 Entrar na aplicação
-      </a>
-      <a class="btn ghost" href="{{ url_for('pagina_guia_materiais') }}">📖 Ver guia de materiais</a>
+      <a class="btn primary" href="{{ url_for('pagina_calculadora') }}">Abrir calculadora</a>
+      <a class="btn" href="{{ url_for('pagina_problemas') }}">Guia de problemas &amp; Kobra X</a>
+      <a class="btn ghost" href="{{ url_for('pagina_guia_materiais') }}">Parâmetros de materiais</a>
     </div>
-
-    <ul class="apresentacao-mini">
-      <li>✓ 100% grátis</li>
-      <li>✓ Sem cadastro</li>
-      <li>✓ Funciona no celular</li>
-    </ul>
   </div>
 
   <div class="apresentacao-destaques">
-    <article class="destaque-card">
-      <span class="destaque-emoji">🧮</span>
-      <h2>Calculadora &amp; Precificação</h2>
-      <p>Informe o peso da peça e o preço do quilo: custo, energia, falhas e <strong>valor de venda recomendado</strong> com sua margem de lucro.</p>
-    </article>
+    <a class="destaque-card" href="{{ url_for('pagina_calculadora') }}">
+      <h2>Precificação FDM e Resina</h2>
+      <p>Cálculo por gramas ou mililitros com energia, depreciação por hora, taxa de falha e faixas de margem.</p>
+    </a>
 
-    <article class="destaque-card">
-      <span class="destaque-emoji">📊</span>
-      <h2>Histórico &amp; Estatísticas</h2>
-      <p>Salve cada impressão e acompanhe peças produzidas, filamento consumido, faturamento e <strong>lucro acumulado</strong>.</p>
-    </article>
-
-    <article class="destaque-card">
-      <span class="destaque-emoji">🆚</span>
+    <a class="destaque-card" href="{{ url_for('pagina_calculadora') }}#tab-comparador">
       <h2>Comparador de Filamentos</h2>
-      <p>Descubra qual material fica <strong>mais barato</strong> para a mesma peça e quanto você economiza escolhendo o rolo certo.</p>
-    </article>
+      <p>Compare marcas e materiais diferentes para a mesma peça e veja onde está a maior economia.</p>
+    </a>
 
-    <article class="destaque-card">
-      <span class="destaque-emoji">💧</span>
-      <h2>Calculadora de Resina</h2>
-      <p>Custo por peça em resina UV (SLA/DLP), rendimento por litro e custo total do lote, já com o desperdício.</p>
-    </article>
+    <a class="destaque-card" href="{{ url_for('pagina_calculadora') }}#tab-rolos">
+      <h2>Controle de Rolos Comprados</h2>
+      <p>Registre o valor pago em cada carretel e aplique o custo real por quilo direto no orçamento.</p>
+    </a>
 
-    <article class="destaque-card">
-      <span class="destaque-emoji">📦</span>
-      <h2>Compras de Filamento</h2>
-      <p>Registre quanto você pagou em cada rolo e use o <strong>custo real por grama</strong> na precificação, em vez de estimativas.</p>
-    </article>
+    <a class="destaque-card" href="{{ url_for('pagina_problemas') }}">
+      <h2>Diagnóstico &amp; Anycubic Kobra X</h2>
+      <p>30 defeitos comuns com soluções para PLA e PETG, 36 receitas prontas e 110 cenários de custo.</p>
+    </a>
 
-    <article class="destaque-card">
-      <span class="destaque-emoji">📖</span>
-      <h2>Guia &amp; Links Úteis</h2>
-      <p>Temperaturas, mesa e ventoinha para cada material, mais uma curadoria de softwares, repositórios STL e comunidades.</p>
-    </article>
+    <a class="destaque-card" href="{{ url_for('pagina_guia_materiais') }}">
+      <h2>Guia Técnico de Materiais</h2>
+      <p>Temperaturas de bico, mesa, ventilação e aderência para PLA, PETG, ABS, TPU, ASA, Nylon e Resina.</p>
+    </a>
+
+    <a class="destaque-card" href="{{ url_for('pagina_links') }}">
+      <h2>Diretório Maker</h2>
+      <p>Repositórios de modelos STL, fatiadores, firmwares, calculadoras e comunidades brasileiras.</p>
+    </a>
   </div>
-
 </section>
 {% endblock %}

@@ -1,26 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Links Úteis para Impressão 3D · Anycubic, Modelos, Softwares{% endblock %}
+{% block title %}Links Úteis · Camadas{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Links Úteis para Impressão 3D</h1>
-  <p>Comunidades, repositórios de modelos STL gratuitos, softwares fatiadores, tutoriais técnicos e lojas oficiais selecionadas para makers brasileiros.</p>
+  <h1>Links Úteis</h1>
+  <p>Repositórios de modelos STL, softwares fatiadores, tutoriais técnicos, lojas e comunidades brasileiras.</p>
 </section>
 
 <div class="toolbar">
   <div class="filtros" id="filtros-links">
     <button type="button" class="chip active" data-cat="">Todos</button>
-    <button type="button" class="chip" data-cat="Comunidade">👥 Comunidades</button>
-    <button type="button" class="chip" data-cat="Modelos 3D">📦 Modelos 3D (STL)</button>
-    <button type="button" class="chip" data-cat="Software">💻 Fatiadores / Softwares</button>
-    <button type="button" class="chip" data-cat="Tutorial">🎥 Tutoriais & Dicas</button>
-    <button type="button" class="chip" data-cat="Loja">🛒 Lojas & Fabricantes</button>
-    <button type="button" class="chip" data-cat="Referência">📚 Referência Técnica</button>
-    <button type="button" class="chip" data-cat="Ferramentas">🛠️ Ferramentas & IA</button>
+    <button type="button" class="chip" data-cat="Comunidade">Comunidades</button>
+    <button type="button" class="chip" data-cat="Modelos 3D">Modelos 3D (STL)</button>
+    <button type="button" class="chip" data-cat="Software">Fatiadores / Softwares</button>
+    <button type="button" class="chip" data-cat="Tutorial">Tutoriais</button>
+    <button type="button" class="chip" data-cat="Loja">Lojas &amp; Fabricantes</button>
+    <button type="button" class="chip" data-cat="Referência">Referência Técnica</button>
+    <button type="button" class="chip" data-cat="Ferramentas">Ferramentas</button>
   </div>
 </div>
 
 <div class="busca-ofertas-bar">
-  <input type="text" id="busca-links-texto" placeholder="🔍 Filtrar links (ex: Anycubic, Printables, Cura, OrcaSlicer, Kobra, Resina)..." class="input-busca">
+  <input type="text" id="busca-links-texto" placeholder="Filtrar links (ex.: Anycubic, Printables, OrcaSlicer, Kobra, Resina)..." class="input-busca">
 </div>
 
 <div id="lista-links" class="cards-links"></div>

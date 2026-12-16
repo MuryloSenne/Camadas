@@ -28,12 +28,41 @@ async function api(url, options = {}) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initSubtabs();
   initCalculadora();
+  initResina();
+  initComparador();
+  initRolos();
   carregarHistorico();
   initLinksUteis();
 });
 
-/* ============================ calculadora ============================ */
+/* ============================ sub-abas ============================ */
+
+function ativarPainel(painelId) {
+  const botoes = document.querySelectorAll(".subtab[data-painel]");
+  const paineis = document.querySelectorAll(".painel-calc");
+  if (!botoes.length || !paineis.length) return;
+
+  botoes.forEach((b) => b.classList.toggle("active", b.dataset.painel === painelId));
+  paineis.forEach((p) => p.classList.toggle("oculto", p.id !== painelId));
+}
+
+function initSubtabs() {
+  const botoes = document.querySelectorAll(".subtab[data-painel]");
+  if (!botoes.length) return;
+
+  botoes.forEach((btn) => {
+    btn.addEventListener("click", () => ativarPainel(btn.dataset.painel));
+  });
+
+  const hash = window.location.hash;
+  if (hash === "#tab-resina") ativarPainel("painel-resina");
+  else if (hash === "#tab-comparador") ativarPainel("painel-comparador");
+  else if (hash === "#tab-rolos") ativarPainel("painel-rolos");
+}
+
+/* ============================ calculadora FDM ============================ */
 
 let ultimoResultado = null;
 
@@ -44,7 +73,6 @@ function initCalculadora() {
   const inputMargemLucro = form.querySelector('[name="margem_lucro"]');
   const chipsMargem = form.querySelectorAll(".chip-margem");
 
-  // Cliques nos atalhos rápidos de margem (50%, 100%, 200%, 300%)
   chipsMargem.forEach((chip) => {
     chip.addEventListener("click", () => {
       chipsMargem.forEach((c) => c.classList.remove("active"));
@@ -57,12 +85,21 @@ function initCalculadora() {
 
   inputMargemLucro?.addEventListener("input", () => {
     chipsMargem.forEach((c) => {
-      if (c.dataset.margem === inputMargemLucro.value) {
-        c.classList.add("active");
-      } else {
-        c.classList.remove("active");
-      }
+      c.classList.toggle("active", c.dataset.margem === inputMargemLucro.value);
     });
+  });
+
+  document.getElementById("btn-usar-custo-real")?.addEventListener("click", async () => {
+    const tipo = form.querySelector('[name="tipo"]')?.value || "PLA";
+    try {
+      const dados = await api(`/api/compras-filamento/custo-real?tipo=${encodeURIComponent(tipo)}`);
+      const precoKgInput = form.querySelector('[name="preco_kg"]');
+      if (precoKgInput && dados.preco_medio_por_kg) {
+        precoKgInput.value = Number(dados.preco_medio_por_kg).toFixed(2);
+      }
+    } catch (erro) {
+      alert(erro.message + "\nCadastre suas compras na aba 'Meus Rolos' primeiro.");
+    }
   });
 
   form.addEventListener("submit", async (evento) => {
@@ -83,9 +120,9 @@ function initCalculadora() {
       potencia_w: parseFloat(dados.get("potencia_w") || 150) || 150,
       custo_kwh: parseFloat(dados.get("custo_kwh") || 0.85) || 0.85,
       taxa_falha_pct: parseFloat(dados.get("taxa_falha_pct") || 0) || 0,
-      custos_adicionais: parseFloat(dados.get("custos_adicionais") || 0) || 0,
       preco_impressora: parseFloat(dados.get("preco_impressora") || 0) || 0,
       vida_util_horas: parseFloat(dados.get("vida_util_horas") || 0) || 0,
+      custos_adicionais: parseFloat(dados.get("custos_adicionais") || 0) || 0,
     };
 
     try {
@@ -101,7 +138,6 @@ function initCalculadora() {
     }
   });
 
-  // Salvar no histórico
   document.getElementById("btn-salvar")?.addEventListener("click", async () => {
     if (!ultimoResultado) return;
     try {
@@ -111,44 +147,38 @@ function initCalculadora() {
       });
       document.getElementById("acoes-resultado").classList.add("oculto");
       await carregarHistorico();
-      alert("✅ Peça salva no histórico com sucesso!");
     } catch (erro) {
       alert(erro.message);
     }
   });
 
-  // Copiar orçamento formatado para WhatsApp
   document.getElementById("btn-copiar-whatsapp")?.addEventListener("click", () => {
     if (!ultimoResultado) return;
     const r = ultimoResultado;
     const nomePeca = r.nome || "Peça 3D Personalizada";
-    const tempoTexto = r.tempo_horas > 0 ? `\n⏱️ *Tempo estimado de impressão:* ${num(r.tempo_horas, 1)}h` : "";
+    const tempoTexto = r.tempo_horas > 0 ? `\nTempo estimado: ${num(r.tempo_horas, 1)}h` : "";
     const textoWhatsapp =
-      `🧵 *ORÇAMENTO DE IMPRESSÃO 3D*\n` +
-      `━━━━━━━━━━━━━━━━\n\n` +
-      `📦 *Item:* ${nomePeca}\n` +
-      `⚙️ *Material:* ${r.tipo} (${num(r.peso_g, 0)}g)\n` +
-      (r.valor_venda > 0
-        ? `💰 *Valor da Peça:* ${brl(r.valor_venda)}\n`
-        : "") +
-      `${tempoTexto}\n` +
-      `━━━━━━━━━━━━━━━━\n` +
-      `_Preço válido por 7 dias. Produzido com filamento de alta qualidade._\n` +
-      `✨ *Ficamos à disposição para iniciar a produção!*`;
+      `*ORÇAMENTO DE IMPRESSÃO 3D*\n\n` +
+      `Item: ${nomePeca}\n` +
+      `Material: ${r.tipo} (${num(r.peso_g, 0)}g)\n` +
+      `Valor da peça: *${brl(r.valor_venda)}*${tempoTexto}\n\n` +
+      `_Orçamento válido por 7 dias._`;
 
-    navigator.clipboard.writeText(textoWhatsapp).then(() => {
-      const btn = document.getElementById("btn-copiar-whatsapp");
-      const textoOriginal = btn.innerHTML;
-      btn.innerHTML = "✅ Orçamento copiado!";
-      setTimeout(() => {
-        btn.innerHTML = textoOriginal;
-      }, 3000);
-    }).catch(() => {
-      alert("Não foi possível copiar automaticamente. Selecione e copie o texto manualmente.");
-    });
+    navigator.clipboard
+      .writeText(textoWhatsapp)
+      .then(() => {
+        const btn = document.getElementById("btn-copiar-whatsapp");
+        const textoOriginal = btn.textContent;
+        btn.textContent = "Copiado para a área de transferência";
+        setTimeout(() => {
+          btn.textContent = textoOriginal;
+        }, 2500);
+      })
+      .catch(() => {
+        alert("Não foi possível copiar automaticamente.");
+      });
   });
 
-  // Imprimir ou salvar como PDF
   document.getElementById("btn-imprimir")?.addEventListener("click", () => {
     window.print();
   });
@@ -171,44 +201,19 @@ function renderResultado(r, nome) {
 
   const temCustosAvancados =
     r.custo_energia > 0 ||
+    r.custo_depreciacao > 0 ||
     r.custos_adicionais > 0 ||
-    r.custo_falha > 0 ||
-    r.custo_depreciacao > 0;
-
-  const linhasCustos = [
-    `<div class="custo-linha"><span class="custo-ico">🧵</span><span class="custo-nome">Filamento <small>${num(r.peso_g, 0)} g · ${escapeHtml(r.tipo)}</small></span><span class="custo-val">${brl(r.custo_filamento)}</span></div>`,
-    r.custo_energia > 0
-      ? `<div class="custo-linha"><span class="custo-ico">⚡</span><span class="custo-nome">Energia elétrica <small>${num(r.tempo_horas, 1)}h · ${num(r.potencia_w, 0)}W · ${brl(r.custo_kwh)}/kWh</small></span><span class="custo-val">${brl(r.custo_energia)}</span></div>`
-      : "",
-    r.custo_depreciacao > 0
-      ? `<div class="custo-linha"><span class="custo-ico">🖨️</span><span class="custo-nome">Depreciação da impressora <small>${brl(r.depreciacao_hora)}/h × ${num(r.tempo_horas, 1)}h</small></span><span class="custo-val">${brl(r.custo_depreciacao)}</span></div>`
-      : "",
-    r.custos_adicionais > 0
-      ? `<div class="custo-linha"><span class="custo-ico">🔩</span><span class="custo-nome">Extras / acabamento</span><span class="custo-val">${brl(r.custos_adicionais)}</span></div>`
-      : "",
-    r.custo_falha > 0
-      ? `<div class="custo-linha"><span class="custo-ico">🛡️</span><span class="custo-nome">Margem de risco / falhas <small>${num(r.taxa_falha_pct, 0)}% sobre o custo</small></span><span class="custo-val">${brl(r.custo_falha)}</span></div>`
-      : "",
-  ]
-    .filter(Boolean)
-    .join("");
+    r.custo_falha > 0;
 
   const detalhamentoCustos = temCustosAvancados
     ? `
-      <div class="caixa-custos">
-        <div class="caixa-custos-titulo">Detalhamento dos custos de produção</div>
-        <div class="custo-lista">
-          ${linhasCustos}
-          <div class="custo-linha custo-total">
-            <span class="custo-ico">∑</span>
-            <span class="custo-nome">Custo total de produção</span>
-            <span class="custo-val">${brl(r.custo_total)}</span>
-          </div>
-        </div>
-        <div class="custo-margem-linha">
-          <span>Margem aplicada: <b>${num(r.margem_lucro, 1)}%</b></span>
-          <span>Lucro estimado: <b class="lucro-valor ${lucroPositivo ? "pos" : "neg"}">${brl(r.lucro)}</b></span>
-        </div>
+      <div class="detalhe-custos-grid">
+        <div class="detalhe-item"><span>Material:</span> <b>${brl(r.custo_filamento)}</b></div>
+        ${r.custo_energia > 0 ? `<div class="detalhe-item"><span>Energia (${num(r.tempo_horas, 1)}h):</span> <b>${brl(r.custo_energia)}</b></div>` : ""}
+        ${r.custo_depreciacao > 0 ? `<div class="detalhe-item"><span>Depreciação:</span> <b>${brl(r.custo_depreciacao)}</b></div>` : ""}
+        ${r.custos_adicionais > 0 ? `<div class="detalhe-item"><span>Insumos extras:</span> <b>${brl(r.custos_adicionais)}</b></div>` : ""}
+        ${r.custo_falha > 0 ? `<div class="detalhe-item"><span>Margem de falha:</span> <b>${brl(r.custo_falha)}</b></div>` : ""}
+        <div class="detalhe-item destaque-soma"><span>Custo total:</span> <b>${brl(r.custo_total)}</b></div>
       </div>
     `
     : "";
@@ -217,37 +222,30 @@ function renderResultado(r, nome) {
   const bannerSpecs = specs.temp_bico
     ? `
       <div class="specs-resumo-banner">
-        <span>💡 Dicas de fatiamento para <strong>${escapeHtml(r.tipo)}</strong>:</span>
-        <small>Bico: ${escapeHtml(specs.temp_bico)} · Mesa: ${escapeHtml(specs.temp_mesa)} · Cooler: ${escapeHtml(specs.cooler)}</small>
+        <span>Parâmetros sugeridos para ${escapeHtml(r.tipo)}</span>
+        <small>Bico: ${escapeHtml(specs.temp_bico)} · Mesa: ${escapeHtml(specs.temp_mesa)} · Ventoinha: ${escapeHtml(specs.cooler)}</small>
       </div>
     `
     : "";
 
   caixa.innerHTML = `
-    <div class="resultado-titulo">
-      <h3>Resultado da precificação</h3>
-      <span class="resultado-resumo">${escapeHtml(r.tipo)} · ${num(r.peso_g, 0)} g${r.tempo_horas > 0 ? ` · ${num(r.tempo_horas, 1)}h de impressão` : ""}</span>
-    </div>
-
     <div class="grid-destaques">
       <div class="destaque venda-principal">
         <span class="rotulo">Valor de venda sugerido</span>
         <strong>${brl(r.valor_venda)}</strong>
-        <span class="muted">${nome ? escapeHtml(nome) + " · " : ""}Preço recomendado para sua peça</span>
-        <span class="badge-margem badge-ok">${r.margem_lucro >= 0 ? "+" : ""}${num(r.margem_lucro, 1)}% sobre o custo</span>
+        <span class="muted">${nome ? escapeHtml(nome) + " · " : ""}Preço recomendado</span>
       </div>
       <div class="destaque lucro ${lucroPositivo ? "positivo" : "negativo"}">
-        <span class="rotulo">Seu lucro na peça</span>
+        <span class="rotulo">Lucro líquido</span>
         <strong>${brl(r.lucro)}</strong>
         <span class="badge-margem ${lucroPositivo ? "badge-ok" : "badge-erro"}">
-          ${lucroPositivo ? "✅ Venda lucrativa" : "⚠️ Venda abaixo do custo"}
+          ${r.margem_lucro >= 0 ? "+" : ""}${num(r.margem_lucro, 1)}% sobre o custo
         </span>
       </div>
-      <div class="destaque custo-card">
+      <div class="destaque">
         <span class="rotulo">Custo de produção</span>
         <strong>${brl(r.custo_total || r.custo)}</strong>
         <span class="muted">${num(r.peso_g, 0)} g de ${escapeHtml(r.tipo)} (${brl(r.preco_kg)}/kg)</span>
-        ${r.custo_energia > 0 || r.custo_depreciacao > 0 ? `<span class="muted">Inclui energia${r.custo_depreciacao > 0 ? " e depreciação" : ""}</span>` : ""}
       </div>
     </div>
 
@@ -257,7 +255,7 @@ function renderResultado(r, nome) {
       faixasHtml
         ? `
       <div class="regua-precos">
-        <h3>Faixas de preço recomendadas para o mercado 3D</h3>
+        <h3>Faixas de preço</h3>
         <div class="faixas-grid">${faixasHtml}</div>
       </div>
     `
@@ -270,10 +268,267 @@ function renderResultado(r, nome) {
       <div><span>Preço por grama</span><b>${brl(r.preco_grama)}</b></div>
       <div><span>Gramas por metro</span><b>${num(r.gramas_por_metro, 2)} g/m</b></div>
       <div><span>Preço por metro</span><b>${brl(r.preco_metro)}</b></div>
-      <div><span>Metros com 1 kg</span><b>${num(r.metros_por_kg, 0)} m</b></div>
+      <div><span>Metros por kg</span><b>${num(r.metros_por_kg, 0)} m</b></div>
     </div>
   `;
   caixa.classList.remove("oculto");
+}
+
+/* ============================ calculadora Resina ============================ */
+
+function initResina() {
+  const form = document.getElementById("form-resina");
+  if (!form) return;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const dados = new FormData(form);
+    const corpo = {
+      volume_ml: parseFloat(dados.get("volume_ml")),
+      preco_litro: parseFloat(dados.get("preco_litro")),
+      numero_pecas: parseInt(dados.get("numero_pecas") || "1", 10),
+      desperdicio_pct: parseFloat(dados.get("desperdicio_pct") || "0"),
+    };
+
+    try {
+      const r = await api("/api/calcular-resina", {
+        method: "POST",
+        body: JSON.stringify(corpo),
+      });
+      const caixa = document.getElementById("resultado-resina");
+      caixa.innerHTML = `
+        <div class="grid-destaques">
+          <div class="destaque venda-principal">
+            <span class="rotulo">Custo por peça</span>
+            <strong>${brl(r.custo_por_peca)}</strong>
+            <span class="muted">${r.numero_pecas} peça(s) na mesa</span>
+          </div>
+          <div class="destaque">
+            <span class="rotulo">Custo total do lote</span>
+            <strong>${brl(r.custo_total_lote)}</strong>
+            <span class="muted">${num(r.volume_efetivo_ml, 1)} mL com desperdício</span>
+          </div>
+          <div class="destaque lucro positivo">
+            <span class="rotulo">Rendimento por litro</span>
+            <strong>${num(r.pecas_por_litro, 1)} peças/L</strong>
+            <span class="muted">${brl(r.preco_por_ml)} por mL</span>
+          </div>
+        </div>
+      `;
+      caixa.classList.remove("oculto");
+    } catch (erro) {
+      alert(erro.message);
+    }
+  });
+}
+
+/* ============================ comparador de filamentos ============================ */
+
+function initComparador() {
+  const lista = document.getElementById("comp-lista");
+  const form = document.getElementById("form-comparador");
+  if (!lista || !form) return;
+
+  const criarLinha = (nome = "", tipo = "PLA", precoKg = "") => {
+    const div = document.createElement("div");
+    div.className = "comp-item";
+    div.innerHTML = `
+      <label>
+        Nome / Marca
+        <input type="text" class="comp-nome" value="${escapeHtml(nome)}" placeholder="Ex.: 3DLab PLA" required>
+      </label>
+      <label>
+        Material
+        <select class="comp-tipo">
+          <option value="PLA" ${tipo === "PLA" ? "selected" : ""}>PLA</option>
+          <option value="PETG" ${tipo === "PETG" ? "selected" : ""}>PETG</option>
+          <option value="ABS" ${tipo === "ABS" ? "selected" : ""}>ABS</option>
+          <option value="TPU" ${tipo === "TPU" ? "selected" : ""}>TPU</option>
+          <option value="ASA" ${tipo === "ASA" ? "selected" : ""}>ASA</option>
+        </select>
+      </label>
+      <label>
+        Preço/kg (R$)
+        <input type="number" class="comp-preco" min="0.01" step="0.01" value="${escapeHtml(precoKg)}" placeholder="110.00" required>
+      </label>
+      <label>
+        Diâmetro
+        <select class="comp-diametro">
+          <option value="1.75">1,75 mm</option>
+          <option value="2.85">2,85 mm</option>
+        </select>
+      </label>
+      <button type="button" class="btn ghost sm comp-remover" title="Remover">Remover</button>
+    `;
+    div.querySelector(".comp-remover").addEventListener("click", () => {
+      if (lista.children.length <= 2) {
+        alert("Mantenha pelo menos 2 filamentos para comparar.");
+        return;
+      }
+      div.remove();
+    });
+    lista.appendChild(div);
+  };
+
+  criarLinha("PLA Econômico", "PLA", "95");
+  criarLinha("PETG Premium", "PETG", "135");
+
+  document.getElementById("btn-add-comp")?.addEventListener("click", () => {
+    criarLinha("", "PLA", "");
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pesoG = parseFloat(document.getElementById("comp-peso-g").value);
+    const filamentos = Array.from(lista.querySelectorAll(".comp-item")).map((row) => ({
+      nome: row.querySelector(".comp-nome").value.trim(),
+      tipo: row.querySelector(".comp-tipo").value,
+      preco_kg: parseFloat(row.querySelector(".comp-preco").value),
+      diametro_mm: parseFloat(row.querySelector(".comp-diametro").value),
+    }));
+
+    try {
+      const r = await api("/api/calcular-comparativo", {
+        method: "POST",
+        body: JSON.stringify({ peso_g: pesoG, filamentos }),
+      });
+      const caixa = document.getElementById("resultado-comparador");
+      const linhas = r.resultados
+        .map(
+          (item) => `
+          <tr class="${item.mais_barato ? "melhor" : ""}">
+            <td><strong>#${item.posicao}</strong></td>
+            <td>${escapeHtml(item.nome)}</td>
+            <td><span class="badge-tipo">${escapeHtml(item.tipo)}</span></td>
+            <td>${brl(item.preco_kg)}</td>
+            <td><strong>${brl(item.custo_peca)}</strong></td>
+            <td>${item.mais_barato ? '<span class="badge-ok">Mais barato</span>' : `+${brl(item.diferenca_para_mais_barato)} (${num(item.percentual_mais_caro, 1)}%)`}</td>
+          </tr>`
+        )
+        .join("");
+
+      caixa.innerHTML = `
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Pos.</th><th>Filamento</th><th>Material</th><th>Preço/kg</th>
+                <th>Custo (${num(r.peso_g, 0)}g)</th><th>Diferença</th>
+              </tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>
+      `;
+      caixa.classList.remove("oculto");
+    } catch (erro) {
+      alert(erro.message);
+    }
+  });
+}
+
+/* ============================ meus rolos / compras ============================ */
+
+function initRolos() {
+  const form = document.getElementById("form-rolo");
+  const lista = document.getElementById("lista-rolos");
+  if (!form || !lista) return;
+
+  async function carregarRolos() {
+    try {
+      const itens = await api("/api/compras-filamento");
+      if (!itens.length) {
+        lista.innerHTML = `<p class="muted">Nenhuma compra registrada ainda. Cadastre seus rolos acima para calcular o custo real por grama.</p>`;
+        return;
+      }
+
+      const linhas = itens
+        .map((item) => {
+          const precoKgReal = item.peso_g > 0 ? (item.preco_pago / item.peso_g) * 1000 : 0;
+          return `
+          <tr>
+            <td><span class="badge-tipo">${escapeHtml(item.tipo)}</span></td>
+            <td><strong>${escapeHtml(item.marca || item.nome || "-")}</strong></td>
+            <td>${brl(item.preco_pago)}</td>
+            <td>${num(item.peso_g, 0)} g</td>
+            <td><strong>${brl(precoKgReal)}/kg</strong></td>
+            <td>${escapeHtml(item.loja || "-")}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn sm usar-rolo" data-tipo="${escapeHtml(item.tipo)}" data-preco="${precoKgReal.toFixed(2)}">Usar</button>
+              <button type="button" class="btn ghost sm apagar-rolo" data-id="${item.id}">Excluir</button>
+            </td>
+          </tr>`;
+        })
+        .join("");
+
+      lista.innerHTML = `
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Material</th><th>Marca / Cor</th><th>Pago</th><th>Peso</th>
+                <th>Custo Real/kg</th><th>Loja</th><th></th>
+              </tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>
+      `;
+
+      lista.querySelectorAll(".usar-rolo").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const formCalc = document.getElementById("form-calcular");
+          if (formCalc) {
+            const sel = formCalc.querySelector('[name="tipo"]');
+            const inp = formCalc.querySelector('[name="preco_kg"]');
+            if (sel) sel.value = btn.dataset.tipo;
+            if (inp) inp.value = Number(btn.dataset.preco).toFixed(2);
+            ativarPainel("painel-fdm");
+          }
+        });
+      });
+
+      lista.querySelectorAll(".apagar-rolo").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Remover esta compra?")) return;
+          try {
+            await api(`/api/compras-filamento/${btn.dataset.id}`, { method: "DELETE" });
+            await carregarRolos();
+          } catch (erro) {
+            alert(erro.message);
+          }
+        });
+      });
+    } catch (erro) {
+      lista.innerHTML = `<p class="erro">${escapeHtml(erro.message)}</p>`;
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const dados = new FormData(form);
+    const corpo = {
+      tipo: dados.get("tipo"),
+      marca: (dados.get("marca") || "").toString().trim(),
+      preco_pago: parseFloat(dados.get("preco_pago")),
+      peso_g: parseFloat(dados.get("peso_g")),
+      loja: (dados.get("loja") || "").toString().trim(),
+      url: (dados.get("url") || "").toString().trim(),
+    };
+    try {
+      await api("/api/compras-filamento", {
+        method: "POST",
+        body: JSON.stringify(corpo),
+      });
+      form.reset();
+      form.querySelector('[name="peso_g"]').value = "1000";
+      await carregarRolos();
+    } catch (erro) {
+      alert(erro.message);
+    }
+  });
+
+  carregarRolos();
 }
 
 /* ============================= histórico ============================= */
@@ -294,9 +549,8 @@ async function carregarHistorico() {
     renderEstatisticas(stats);
     renderTabelaHistorico(itens);
 
-    // Event listener do filtro de histórico
     const inputFiltro = document.getElementById("filtro-historico");
-    inputFiltro?.replaceWith(inputFiltro.cloneNode(true)); // remove listeners duplicados
+    inputFiltro?.replaceWith(inputFiltro.cloneNode(true));
     document.getElementById("filtro-historico")?.addEventListener("input", (e) => {
       const termo = e.target.value.toLowerCase().trim();
       const filtrados = listaHistoricoCompleta.filter(
@@ -317,22 +571,22 @@ function renderEstatisticas(s) {
 
   caixa.innerHTML = `
     <div class="stat-card">
-      <span class="stat-rotulo">Total de Peças</span>
+      <span class="stat-rotulo">Peças salvas</span>
       <strong>${s.total_impressoes || 0}</strong>
-      <small>impressões salvas</small>
+      <small>registros no histórico</small>
     </div>
     <div class="stat-card">
-      <span class="stat-rotulo">Filamento Consumido</span>
+      <span class="stat-rotulo">Material consumido</span>
       <strong>${num((s.total_peso_g || 0) / 1000, 2)} kg</strong>
-      <small>${num(s.total_peso_g || 0, 0)} gramas</small>
+      <small>${num(s.total_peso_g || 0, 0)} g</small>
     </div>
     <div class="stat-card">
-      <span class="stat-rotulo">Faturamento Total</span>
+      <span class="stat-rotulo">Faturamento total</span>
       <strong>${brl(s.total_vendas)}</strong>
-      <small>valor de venda somado</small>
+      <small>soma das vendas</small>
     </div>
     <div class="stat-card destaque-lucro">
-      <span class="stat-rotulo">Lucro Acumulado</span>
+      <span class="stat-rotulo">Lucro acumulado</span>
       <strong>${brl(s.total_lucro)}</strong>
       <small>retorno líquido</small>
     </div>
@@ -360,7 +614,7 @@ function renderTabelaHistorico(itens) {
         <td>${item.valor_venda > 0 ? brl(item.valor_venda) : "-"}</td>
         <td style="${item.valor_venda > 0 ? (item.lucro >= 0 ? "color: var(--ok); font-weight: 600;" : "color: var(--erro); font-weight: 600;") : ""}">${item.valor_venda > 0 ? brl(item.lucro) : "-"}</td>
         <td>${escapeHtml(item.criado_em.replace("T", " "))}</td>
-        <td><button class="btn ghost apagar" data-id="${item.id}" title="Excluir do histórico">✕</button></td>
+        <td><button class="btn ghost sm apagar" data-id="${item.id}" title="Excluir do histórico">Excluir</button></td>
       </tr>`
     )
     .join("");
@@ -436,7 +690,7 @@ function initLinksUteis() {
   inputBusca?.addEventListener("input", filtrarLinks);
 
   async function carregar() {
-    lista.innerHTML = `<p class="carregando">Carregando links e referências…</p>`;
+    lista.innerHTML = `<p class="carregando">Carregando links…</p>`;
     try {
       const r = await api("/api/links");
       linksCompletoCache = r.links || [];
@@ -455,7 +709,6 @@ function renderLinks(caixa, links) {
     return;
   }
 
-  // Agrupa por categoria
   const grupos = {};
   for (const link of links) {
     if (!grupos[link.categoria]) grupos[link.categoria] = [];
@@ -469,7 +722,6 @@ function renderLinks(caixa, links) {
     for (const link of itens) {
       html += `
         <a class="link-card" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
-          <div class="link-emoji">${escapeHtml(link.emoji || "🔗")}</div>
           <div class="link-info">
             <strong>${escapeHtml(link.titulo)}</strong>
             <p>${escapeHtml(link.descricao)}</p>

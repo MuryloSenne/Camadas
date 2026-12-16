@@ -1,129 +1,241 @@
 {% extends "base.html" %}
-{% block title %}Calculadora de Filamento & Precificação 3D{% endblock %}
+{% block title %}Calculadora · Camadas{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Calculadora & Precificação de Impressão 3D</h1>
+  <h1>Calculadora e Precificação 3D</h1>
   <p>
-    Informe o <strong>peso da peça em gramas</strong> e o <strong>preço do quilo</strong>.
-    O sistema calcula automaticamente o <strong>custo de produção</strong>, a <strong>energia gasta</strong>, a <strong>depreciação da impressora</strong> e o <strong>valor de venda recomendado</strong> com seu lucro líquido.
+    Calcule o custo real de produção (material, energia, depreciação e margem de falha)
+    e defina o preço de venda para FDM ou resina.
   </p>
 </section>
 
 <section class="card calc">
-  <h2>Dados da impressão</h2>
-  <form id="form-calcular" class="form">
+  <div class="subtabs" role="tablist" aria-label="Ferramentas de cálculo">
+    <button type="button" class="subtab active" data-painel="painel-fdm">Precificação FDM</button>
+    <button type="button" class="subtab" data-painel="painel-resina">Resina (SLA / DLP)</button>
+    <button type="button" class="subtab" data-painel="painel-comparador">Comparador de Filamentos</button>
+    <button type="button" class="subtab" data-painel="painel-rolos">Meus Rolos</button>
+  </div>
 
-    <fieldset class="form-grupo">
-      <legend class="grupo-titulo">📦 Peça &amp; Material</legend>
-      <label>
-        Nome da impressão (opcional)
-        <input type="text" name="nome" placeholder="Ex.: Suporte de Headset, Vaso Hexagonal, Action Figure" maxlength="80">
-      </label>
+  <!-- ======================== PAINEL 1: FDM ======================== -->
+  <div id="painel-fdm" class="painel-calc">
+    <form id="form-calcular" class="form">
+      <fieldset class="form-grupo">
+        <legend class="grupo-titulo">Peça e Material</legend>
+        <label>
+          Nome da impressão (opcional)
+          <input type="text" name="nome" placeholder="Ex.: Suporte de Headset, Vaso Hexagonal" maxlength="80">
+        </label>
 
-      <div class="row">
-        <label>
-          Peso da peça (g)
-          <input type="number" name="peso_g" min="0.01" step="0.01" placeholder="Ex.: 85" required>
-        </label>
-        <label>
-          Preço do quilo / litro (R$)
-          <input type="number" name="preco_kg" min="0.01" step="0.01" placeholder="Ex.: 120" required>
-        </label>
-      </div>
+        <div class="row">
+          <label>
+            Peso da peça (g)
+            <input type="number" name="peso_g" min="0.01" step="0.01" placeholder="Ex.: 85" required>
+          </label>
+          <label>
+            <span class="label-com-acao">
+              <span>Preço do quilo (R$)</span>
+              <button type="button" id="btn-usar-custo-real" class="btn-inline" title="Busca a média paga nos rolos cadastrados na aba Meus Rolos">Usar custo real dos meus rolos</button>
+            </span>
+            <input type="number" name="preco_kg" min="0.01" step="0.01" placeholder="Ex.: 120" required>
+          </label>
+        </div>
 
-      <div class="row">
-        <label>
-          Tipo de material
-          <select name="tipo">
-            <option value="PLA">PLA (Padrão e fácil)</option>
-            <option value="PETG">PETG (Resistente e mecânico)</option>
-            <option value="ABS">ABS (Térmico e industrial)</option>
-            <option value="TPU">TPU (Flexível / borracha)</option>
-            <option value="ASA">ASA (Resistente UV / externo)</option>
-            <option value="NYLON">Nylon / PA (Industrial / tenaz)</option>
-            <option value="PC">PC (Policarbonato)</option>
-            <option value="RESINA">Resina UV (Anycubic Photon, SLA)</option>
-          </select>
-        </label>
-        <label>
-          Diâmetro do filamento
-          <select name="diametro_mm">
-            <option value="1.75">1,75 mm (Padrão Brasil)</option>
-            <option value="2.85">2,85 mm</option>
-          </select>
-        </label>
-      </div>
-    </fieldset>
+        <div class="row">
+          <label>
+            Tipo de material
+            <select name="tipo" id="calc-tipo">
+              <option value="PLA">PLA (Padrão)</option>
+              <option value="PETG">PETG (Mecânico / resistente)</option>
+              <option value="ABS">ABS (Térmico)</option>
+              <option value="TPU">TPU (Flexível)</option>
+              <option value="ASA">ASA (Uso externo / UV)</option>
+              <option value="NYLON">Nylon / PA</option>
+              <option value="PC">PC (Policarbonato)</option>
+              <option value="RESINA">Resina UV</option>
+            </select>
+          </label>
+          <label>
+            Diâmetro do filamento
+            <select name="diametro_mm">
+              <option value="1.75">1,75 mm</option>
+              <option value="2.85">2,85 mm</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
 
-    <fieldset class="form-grupo">
-      <legend class="grupo-titulo">💰 Precificação</legend>
-      <div class="row">
-        <label>
-          Margem de lucro desejada (%)
-          <input type="number" name="margem_lucro" id="calc-margem-lucro" step="5" value="100" placeholder="100">
-        </label>
-        <div class="atalhos-margem-wrap">
-          <span class="rotulo-atalho">Atalhos rápidos de margem:</span>
-          <div class="chips-margem">
-            <button type="button" class="chip-margem" data-margem="50">50% (1,5x)</button>
-            <button type="button" class="chip-margem active" data-margem="100">100% (2x Padrão)</button>
-            <button type="button" class="chip-margem" data-margem="200">200% (3x 3D)</button>
-            <button type="button" class="chip-margem" data-margem="300">300% (4x Premium)</button>
+      <fieldset class="form-grupo">
+        <legend class="grupo-titulo">Margem e Preço de Venda</legend>
+        <div class="row">
+          <label>
+            Margem de lucro desejada (%)
+            <input type="number" name="margem_lucro" id="calc-margem-lucro" step="5" value="100" placeholder="100">
+          </label>
+          <div class="atalhos-margem-wrap">
+            <span class="rotulo-atalho">Atalhos de margem:</span>
+            <div class="chips-margem">
+              <button type="button" class="chip-margem" data-margem="50">50% (1,5x)</button>
+              <button type="button" class="chip-margem active" data-margem="100">100% (2x)</button>
+              <button type="button" class="chip-margem" data-margem="200">200% (3x)</button>
+              <button type="button" class="chip-margem" data-margem="300">300% (4x)</button>
+            </div>
           </div>
         </div>
-      </div>
-    </fieldset>
+      </fieldset>
 
-    <!-- Custos avançados opcionais (energia, tempo, depreciação, falhas, acabamento) -->
-    <details class="custos-avancados">
-      <summary>⚡ Custos de produção (energia, depreciação, falhas) - <em>Opcional</em></summary>
-      <div class="custos-avancados-grid">
-        <label>
-          Tempo de impressão (horas)
-          <input type="number" name="tempo_horas" min="0" step="0.1" placeholder="Ex.: 4.5">
-          <span class="dica-campo">Tempo indicado pelo seu fatiador (ex: Cura, Orca, Bambu Studio)</span>
-        </label>
-        <label>
-          Potência média da impressora (W)
-          <input type="number" name="potencia_w" min="10" step="10" value="150" placeholder="150">
-          <span class="dica-campo">Em média 120W a 200W para impressoras FDM</span>
-        </label>
-        <label>
-          Custo da energia (R$ por kWh)
-          <input type="number" name="custo_kwh" min="0.01" step="0.01" value="0.85" placeholder="0.85">
-          <span class="dica-campo">Média da tarifa residencial no Brasil</span>
-        </label>
-        <label>
-          Taxa de segurança para falhas (%)
-          <input type="number" name="taxa_falha_pct" min="0" max="100" step="1" value="5" placeholder="5">
-          <span class="dica-campo">Reserva para bico entupido, testes e perdas</span>
-        </label>
-        <label>
-          Preço de compra da impressora (R$)
-          <input type="number" name="preco_impressora" min="0" step="10" value="0" placeholder="Ex.: 1500">
-          <span class="dica-campo">Valor pago na máquina (usado para calcular a depreciação)</span>
-        </label>
-        <label>
-          Vida útil da impressora (horas)
-          <input type="number" name="vida_util_horas" min="0" step="100" value="0" placeholder="Ex.: 10000">
-          <span class="dica-campo">Custo da impressão ÷ vida útil: ex: 1000h a 10000h conforme manutenção</span>
-        </label>
-        <label>
-          Custos extras (R$)
-          <input type="number" name="custos_adicionais" min="0" step="0.1" value="0" placeholder="0.00">
-          <span class="dica-campo">Parafusos, ímãs, lixa, primer, embalagem</span>
-        </label>
-      </div>
-    </details>
+      <details class="custos-avancados">
+        <summary>Custos adicionais de produção (energia, depreciação, falhas) — <em>Opcional</em></summary>
+        <div class="custos-avancados-grid">
+          <label>
+            Tempo de impressão (horas)
+            <input type="number" name="tempo_horas" min="0" step="0.1" placeholder="Ex.: 4.5">
+            <span class="dica-campo">Tempo estimado pelo fatiador</span>
+          </label>
+          <label>
+            Potência média (W)
+            <input type="number" name="potencia_w" min="10" step="10" value="150" placeholder="150">
+            <span class="dica-campo">Média de 120W a 200W em FDM</span>
+          </label>
+          <label>
+            Tarifa de energia (R$/kWh)
+            <input type="number" name="custo_kwh" min="0.01" step="0.01" value="0.85" placeholder="0.85">
+            <span class="dica-campo">Tarifa residencial média no Brasil</span>
+          </label>
+          <label>
+            Margem para falhas (%)
+            <input type="number" name="taxa_falha_pct" min="0" max="100" step="1" value="5" placeholder="5">
+            <span class="dica-campo">Reserva para perdas, testes e suportes</span>
+          </label>
+          <label>
+            Valor da impressora (R$)
+            <input type="number" name="preco_impressora" min="0" step="10" value="0" placeholder="Ex.: 1800">
+            <span class="dica-campo">Para cálculo da depreciação por hora</span>
+          </label>
+          <label>
+            Vida útil estimada (horas)
+            <input type="number" name="vida_util_horas" min="0" step="100" value="0" placeholder="Ex.: 5000">
+            <span class="dica-campo">Ex.: 3000h a 8000h conforme manutenção</span>
+          </label>
+          <label>
+            Insumos extras (R$)
+            <input type="number" name="custos_adicionais" min="0" step="0.1" value="0" placeholder="0.00">
+            <span class="dica-campo">Parafusos, ímãs, lixa, tinta, embalagem</span>
+          </label>
+        </div>
+      </details>
 
-    <button type="submit" class="btn primary btn-calcular">🧮 Calcular valor de venda</button>
-  </form>
+      <button type="submit" class="btn primary">Calcular valor de venda</button>
+    </form>
 
-  <div id="resultado" class="resultado oculto"></div>
-  <div id="acoes-resultado" class="acoes oculto">
-    <button id="btn-salvar" class="btn primary">💾 Salvar no histórico</button>
-    <button id="btn-copiar-whatsapp" class="btn" title="Copia mensagem formatada para enviar pelo WhatsApp">📱 Copiar orçamento p/ WhatsApp</button>
-    <button id="btn-imprimir" class="btn ghost">🖨️ Imprimir / PDF</button>
+    <div id="resultado" class="resultado oculto"></div>
+    <div id="acoes-resultado" class="acoes oculto">
+      <button id="btn-salvar" class="btn primary">Salvar no histórico</button>
+      <button id="btn-copiar-whatsapp" class="btn">Copiar orçamento (WhatsApp)</button>
+      <button id="btn-imprimir" class="btn ghost">Imprimir / PDF</button>
+    </div>
+  </div>
+
+  <!-- ======================== PAINEL 2: RESINA ======================== -->
+  <div id="painel-resina" class="painel-calc oculto">
+    <form id="form-resina" class="form">
+      <fieldset class="form-grupo">
+        <legend class="grupo-titulo">Impressão em Resina UV (SLA / DLP / LCD)</legend>
+        <div class="row">
+          <label>
+            Volume total no fatiador (mL)
+            <input type="number" name="volume_ml" min="0.1" step="0.1" placeholder="Ex.: 45" required>
+          </label>
+          <label>
+            Preço do litro da resina (R$/L)
+            <input type="number" name="preco_litro" min="1" step="0.01" placeholder="Ex.: 160" required>
+          </label>
+        </div>
+        <div class="row">
+          <label>
+            Quantidade de peças na mesa
+            <input type="number" name="numero_pecas" min="1" step="1" value="1" required>
+          </label>
+          <label>
+            Desperdício / lavagem (%)
+            <input type="number" name="desperdicio_pct" min="0" max="100" step="1" value="8">
+          </label>
+        </div>
+      </fieldset>
+      <button type="submit" class="btn primary">Calcular custo em resina</button>
+    </form>
+    <div id="resultado-resina" class="resultado oculto"></div>
+  </div>
+
+  <!-- ======================== PAINEL 3: COMPARADOR ======================== -->
+  <div id="painel-comparador" class="painel-calc oculto">
+    <form id="form-comparador" class="form">
+      <fieldset class="form-grupo">
+        <legend class="grupo-titulo">Comparar Filamentos para a Mesma Peça</legend>
+        <label style="max-width: 260px;">
+          Peso da peça no fatiador (g)
+          <input type="number" id="comp-peso-g" min="0.1" step="0.1" value="100" required>
+        </label>
+        <div id="comp-lista" class="comp-lista"></div>
+        <div>
+          <button type="button" id="btn-add-comp" class="btn sm ghost">+ Adicionar opção de filamento</button>
+        </div>
+      </fieldset>
+      <button type="submit" class="btn primary">Comparar custos</button>
+    </form>
+    <div id="resultado-comparador" class="resultado oculto"></div>
+  </div>
+
+  <!-- ======================== PAINEL 4: MEUS ROLOS ======================== -->
+  <div id="painel-rolos" class="painel-calc oculto">
+    <form id="form-rolo" class="form">
+      <fieldset class="form-grupo">
+        <legend class="grupo-titulo">Registrar Compra de Filamento</legend>
+        <div class="row">
+          <label>
+            Material
+            <select name="tipo">
+              <option value="PLA">PLA</option>
+              <option value="PETG">PETG</option>
+              <option value="ABS">ABS</option>
+              <option value="TPU">TPU</option>
+              <option value="ASA">ASA</option>
+              <option value="NYLON">Nylon</option>
+              <option value="PC">PC</option>
+              <option value="RESINA">Resina UV</option>
+            </select>
+          </label>
+          <label>
+            Marca / Cor
+            <input type="text" name="marca" placeholder="Ex.: 3DLab PLA Preto" maxlength="60">
+          </label>
+        </div>
+        <div class="row">
+          <label>
+            Valor pago (R$)
+            <input type="number" name="preco_pago" min="0.01" step="0.01" placeholder="Ex.: 98.50" required>
+          </label>
+          <label>
+            Peso líquido do rolo (g)
+            <input type="number" name="peso_g" min="1" step="1" value="1000" required>
+          </label>
+        </div>
+        <div class="row">
+          <label>
+            Loja (opcional)
+            <input type="text" name="loja" placeholder="Ex.: Shopee, Mercado Livre, 3D Prime" maxlength="60">
+          </label>
+          <label>
+            Link do produto (opcional)
+            <input type="url" name="url" placeholder="https://...">
+          </label>
+        </div>
+      </fieldset>
+      <button type="submit" class="btn primary">Salvar rolo comprado</button>
+    </form>
+    <div id="lista-rolos" style="margin-top: 20px;">
+      <p class="muted">Carregando compras…</p>
+    </div>
   </div>
 </section>
 
@@ -131,17 +243,17 @@
   <div class="card-topo-acoes">
     <div>
       <h2>Histórico de impressões</h2>
-      <p class="muted">Acompanhe suas peças impressas, faturamento e lucro acumulado.</p>
+      <p class="muted">Peças salvas, filamento consumido, faturamento e lucro acumulado.</p>
     </div>
-    <div class="botoes-topo-hist">
-      <a href="/api/historico/exportar.csv" class="btn ghost" download>📥 Exportar CSV</a>
+    <div>
+      <a href="/api/historico/exportar.csv" class="btn ghost sm" download>Exportar CSV</a>
     </div>
   </div>
 
   <div id="estatisticas-historico" class="stats-grid"></div>
 
   <div class="busca-tabela-wrap">
-    <input type="text" id="filtro-historico" placeholder="🔍 Filtrar histórico por nome da peça ou material..." class="input-busca">
+    <input type="text" id="filtro-historico" placeholder="Filtrar histórico por nome da peça ou material..." class="input-busca">
   </div>
 
   <div id="historico" class="historico">

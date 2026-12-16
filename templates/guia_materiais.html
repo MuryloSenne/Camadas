@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Guia de Materiais 3D · Filamentos & Resinas{% endblock %}
+{% block title %}Guia de Materiais 3D · Camadas{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Guia de Materiais de Impressão 3D</h1>
-  <p>Temperaturas recomendadas, adesão na mesa, propriedades mecânicas e dicas práticas para PLA, PETG, ABS, TPU, ASA, Nylon e Resina UV.</p>
+  <h1>Guia Técnico de Materiais</h1>
+  <p>Temperaturas recomendadas, ventilação, fixação na mesa e propriedades para cada tipo de filamento e resina.</p>
 </section>
 
 <div class="guia-materiais-grid">
@@ -18,20 +18,20 @@
     <p class="mat-destaque">{{ mat.destaque }}</p>
     <div class="mat-specs">
       <div class="spec-item">
-        <span class="spec-label">🔥 Bico / Extrusor</span>
+        <span class="spec-label">Bico / Extrusor</span>
         <strong class="spec-val">{{ mat.temp_bico }}</strong>
       </div>
       <div class="spec-item">
-        <span class="spec-label">🌡️ Mesa Aquecida</span>
+        <span class="spec-label">Mesa Aquecida</span>
         <strong class="spec-val">{{ mat.temp_mesa }}</strong>
       </div>
       <div class="spec-item">
-        <span class="spec-label">💨 Ventoinha (Cooling)</span>
+        <span class="spec-label">Ventoinha</span>
         <strong class="spec-val">{{ mat.cooler }}</strong>
       </div>
     </div>
     <div class="mat-adesao">
-      <span class="adesao-rotulo">📌 Dica de fixação na mesa:</span>
+      <span class="adesao-rotulo">Fixação na mesa</span>
       <p>{{ mat.adesao }}</p>
     </div>
   </div>

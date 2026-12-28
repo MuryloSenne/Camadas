@@ -24,6 +24,8 @@ SCORE_MINIMO = 0.45
 
 _ocr = None
 _ocr_lock = threading.Lock()
+_MOTOR_V1 = "v1"  # rapidocr-onnxruntime (Python < 3.13, mais rápido)
+_MOTOR_V3 = "v3"  # rapidocr (Python >= 3.13)
 
 # Ordem: nomes mais específicos primeiro para não casar substratos.
 _PADROES_MATERIAL = (
@@ -55,11 +57,16 @@ def _obter_ocr():
             if _ocr is None:
                 try:
                     from rapidocr_onnxruntime import RapidOCR
-                except ImportError as exc:
-                    raise RuntimeError(
-                        "OCR local não instalado. Execute: pip install -r requirements.txt"
-                    ) from exc
-                _ocr = RapidOCR()
+                    versao = _MOTOR_V1
+                except ImportError:
+                    try:
+                        from rapidocr import RapidOCR
+                        versao = _MOTOR_V3
+                    except ImportError as exc:
+                        raise RuntimeError(
+                            "OCR local não instalado. Execute: pip install -r requirements.txt"
+                        ) from exc
+                _ocr = (RapidOCR(), versao)
     return _ocr
 
 
@@ -283,19 +290,27 @@ def _preparar_imagem(conteudo):
 def analisar_imagem(conteudo):
     """Executa OCR local e devolve os campos reconhecidos + linhas lidas."""
     imagem = _preparar_imagem(conteudo)
+    motor, versao = _obter_ocr()
     try:
-        resultados, _ = _obter_ocr()(imagem)
+        resultados = motor(imagem)
     except RuntimeError:
         raise
     except Exception as exc:
         raise RuntimeError("Não foi possível processar a imagem com o OCR.") from exc
 
     linhas = []
-    for item in resultados or []:
-        if len(item) >= 3:
-            _, texto, score = item[:3]
+    if versao == _MOTOR_V3:
+        txts = getattr(resultados, "txts", None) or []
+        scores = getattr(resultados, "scores", None) or []
+        for texto, score in zip(txts, scores):
             if texto and float(score) >= SCORE_MINIMO:
                 linhas.append(str(texto).strip())
+    else:
+        for item in (resultados or [None])[0] or []:
+            if len(item) >= 3:
+                _, texto, score = item[:3]
+                if texto and float(score) >= SCORE_MINIMO:
+                    linhas.append(str(texto).strip())
 
     if not linhas:
         return {

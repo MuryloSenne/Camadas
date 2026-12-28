@@ -53,17 +53,19 @@ botão **🚀 Entrar na aplicação** leva para a calculadora (`/calculadora`).
 
 ### Sobre o reconhecimento de foto
 
-A aba **📷 Reconhecer Foto** usa `rapidocr-onnxruntime` (modelos ONNX embutidos,
-execução 100% local na CPU, sem APIs pagas nem chave). Aceita JPG/PNG/WEBP de
-até 10 MB, entende textos em português e inglês e tolera variações de
-espaçamento do OCR. A primeira análise carrega o modelo (alguns segundos); as
-seguintes são mais rápidas. Os valores reconhecidos aparecem editáveis antes de
-calcular, e o preço/kg é preenchido automaticamente com o custo real dos rolos
-cadastrados em **Meus Rolos** (quando disponível).
+A aba **📷 Reconhecer Foto** usa OCR ONNX local na CPU, sem APIs pagas nem chave:
+`rapidocr-onnxruntime` no Python 3.12 e `rapidocr` (v3) no Python 3.13+ — o
+`requirements.txt` escolhe o pacote certo automaticamente pela versão do Python.
+Aceita JPG/PNG/WEBP de até 10 MB, entende textos em português e inglês e tolera
+variações de espaçamento do OCR. A primeira análise carrega o modelo (alguns
+segundos); as seguintes são mais rápidas. Os valores reconhecidos aparecem
+editáveis antes de calcular, e o preço/kg é preenchido automaticamente com o
+custo real dos rolos cadastrados em **Meus Rolos** (quando disponível).
 
 > No **Render Free** (512 MB de RAM), o pacote de OCR ocupa memória extra apenas
-> quando uma foto é analisada; se o plano free reiniciar durante o OCR, configure
-> uma instância com mais memória ou use a calculadora manual.
+> quando uma foto é analisada; o `gunicorn` já inicia com `--timeout 120` para
+> aguardar o carregamento do modelo. Se o plano free reiniciar durante o OCR,
+> configure uma instância com mais memória ou use a calculadora manual.
 
 ---
 

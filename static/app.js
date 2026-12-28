@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initResina();
   initComparador();
   initRolos();
+  initFoto();
   carregarHistorico();
   initLinksUteis();
 });
@@ -138,23 +139,34 @@ function initCalculadora() {
     }
   });
 
-  document.getElementById("btn-salvar")?.addEventListener("click", async () => {
-    if (!ultimoResultado) return;
+  ligarAcoesResultado({
+    btnSalvar: "btn-salvar",
+    btnCopiar: "btn-copiar-whatsapp",
+    btnImprimir: "btn-imprimir",
+    acoes: "acoes-resultado",
+    obterResultado: () => ultimoResultado,
+  });
+}
+
+function ligarAcoesResultado({ btnSalvar, btnCopiar, btnImprimir, acoes, obterResultado }) {
+  document.getElementById(btnSalvar)?.addEventListener("click", async () => {
+    const resultado = obterResultado();
+    if (!resultado) return;
     try {
       await api("/api/historico", {
         method: "POST",
-        body: JSON.stringify(ultimoResultado),
+        body: JSON.stringify(resultado),
       });
-      document.getElementById("acoes-resultado").classList.add("oculto");
+      document.getElementById(acoes).classList.add("oculto");
       await carregarHistorico();
     } catch (erro) {
       alert(erro.message);
     }
   });
 
-  document.getElementById("btn-copiar-whatsapp")?.addEventListener("click", () => {
-    if (!ultimoResultado) return;
-    const r = ultimoResultado;
+  document.getElementById(btnCopiar)?.addEventListener("click", () => {
+    const r = obterResultado();
+    if (!r) return;
     const nomePeca = r.nome || "Peça 3D Personalizada";
     const tempoTexto = r.tempo_horas > 0 ? `\nTempo estimado: ${num(r.tempo_horas, 1)}h` : "";
     const textoWhatsapp =
@@ -167,7 +179,7 @@ function initCalculadora() {
     navigator.clipboard
       .writeText(textoWhatsapp)
       .then(() => {
-        const btn = document.getElementById("btn-copiar-whatsapp");
+        const btn = document.getElementById(btnCopiar);
         const textoOriginal = btn.textContent;
         btn.textContent = "Copiado para a área de transferência";
         setTimeout(() => {
@@ -179,13 +191,14 @@ function initCalculadora() {
       });
   });
 
-  document.getElementById("btn-imprimir")?.addEventListener("click", () => {
+  document.getElementById(btnImprimir)?.addEventListener("click", () => {
     window.print();
   });
 }
 
-function renderResultado(r, nome) {
-  const caixa = document.getElementById("resultado");
+function renderResultado(r, nome, destinoId = "resultado") {
+  const caixa = document.getElementById(destinoId);
+  if (!caixa) return;
   const lucroPositivo = r.lucro >= 0;
 
   const faixasHtml = (r.faixas || [])
@@ -733,4 +746,264 @@ function renderLinks(caixa, links) {
   }
 
   caixa.innerHTML = html;
+}
+
+/* ============================ reconhecer foto (OCR local) ============================ */
+
+let arquivoFoto = null;
+let urlPreviewFoto = null;
+let ultimoResultadoFoto = null;
+
+function initFoto() {
+  const dropzone = document.getElementById("foto-dropzone");
+  if (!dropzone) return;
+
+  const input = document.getElementById("foto-input");
+  const btnTrocar = document.getElementById("btn-trocar-foto");
+  const btnReconhecer = document.getElementById("btn-reconhecer");
+  const btnRecalcular = document.getElementById("btn-foto-recalcular");
+  const btnPreencher = document.getElementById("btn-foto-preencher");
+  const status = document.getElementById("foto-status");
+  const precoKgInput = document.getElementById("foto-preco-kg");
+  let precoKgManual = false;
+  let dadosConfiancaAtual = 0;
+
+  precoKgInput?.addEventListener("input", () => {
+    precoKgManual = true;
+  });
+
+  async function usarCustoReal(tipo, forcar = false) {
+    if (!precoKgInput || (precoKgManual && !forcar)) return;
+    try {
+      const dados = await api(
+        `/api/compras-filamento/custo-real?tipo=${encodeURIComponent(tipo || "PLA")}`
+      );
+      if (dados.preco_medio_por_kg) {
+        precoKgInput.value = Number(dados.preco_medio_por_kg).toFixed(2);
+      }
+    } catch (_) {
+      // Sem rolos cadastrados: o usuário informa o preço manualmente.
+    }
+  }
+
+  usarCustoReal("PLA");
+
+  function definirFoto(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Selecione uma imagem (JPG, PNG ou WEBP).");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert("A imagem deve ter no máximo 10 MB.");
+      return;
+    }
+
+    arquivoFoto = file;
+    if (urlPreviewFoto) URL.revokeObjectURL(urlPreviewFoto);
+    urlPreviewFoto = URL.createObjectURL(file);
+    document.getElementById("foto-preview").src = urlPreviewFoto;
+    document.getElementById("foto-nome-arquivo").textContent = file.name;
+    document.getElementById("foto-vazio").classList.add("oculto");
+    document.getElementById("foto-pre-visualizacao").classList.remove("oculto");
+    btnReconhecer.disabled = false;
+    status.textContent = "Foto pronta para análise.";
+    document.getElementById("foto-resultado-ocr").classList.add("oculto");
+    document.getElementById("resultado-foto").classList.add("oculto");
+    document.getElementById("acoes-resultado-foto").classList.add("oculto");
+    ultimoResultadoFoto = null;
+  }
+
+  dropzone.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-trocar-foto")) return;
+    input.click();
+  });
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      input.click();
+    }
+  });
+  btnTrocar?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    input.click();
+  });
+  input.addEventListener("change", () => definirFoto(input.files?.[0]));
+
+  ["dragenter", "dragover"].forEach((evt) =>
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.add("arrastando");
+    })
+  );
+  ["dragleave", "drop"].forEach((evt) =>
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("arrastando");
+    })
+  );
+  dropzone.addEventListener("drop", (e) => definirFoto(e.dataTransfer?.files?.[0]));
+
+  // Colar captura de tela diretamente (Ctrl+V)
+  document.addEventListener("paste", (e) => {
+    const item = Array.from(e.clipboardData?.items || []).find((i) =>
+      i.type.startsWith("image/")
+    );
+    if (!item) return;
+    const file = item.getAsFile();
+    if (!file) return;
+    e.preventDefault();
+    definirFoto(file);
+    analisarECalcular();
+  });
+
+  function preencherCampos(campos = {}) {
+    const valor = (v) => (v === null || v === undefined ? "" : v);
+    document.getElementById("foto-peso-g").value = valor(campos.peso_g);
+    document.getElementById("foto-tempo-horas").value = valor(campos.tempo_horas);
+    document.getElementById("foto-camada").value = valor(campos.camada_mm);
+    document.getElementById("foto-paredes").value = valor(campos.paredes);
+    document.getElementById("foto-preenchimento").value = valor(campos.preenchimento_pct);
+    document.getElementById("foto-quantidade").value = valor(campos.quantidade_pecas || 1);
+
+    const selectTipo = document.getElementById("foto-tipo");
+    if (campos.material && [...selectTipo.options].some((o) => o.value === campos.material)) {
+      selectTipo.value = campos.material;
+    }
+
+    document.getElementById("foto-resultado-ocr").classList.remove("oculto");
+    const confianca = Math.round(Number(dadosConfiancaAtual || 0) * 100);
+    document.getElementById("foto-confianca").textContent =
+      confianca >= 80 ? `Leitura: ${confianca}%` : `Leitura parcial: ${confianca}%`;
+    document.getElementById("foto-confianca").className =
+      "foto-confianca " + (confianca >= 80 ? "alta" : "media");
+  }
+
+  async function analisarECalcular() {
+    if (!arquivoFoto) {
+      alert("Envie uma foto primeiro.");
+      return;
+    }
+    btnReconhecer.disabled = true;
+    status.textContent = "Lendo a foto com OCR local… (pode levar alguns segundos)";
+    try {
+      const formData = new FormData();
+      formData.append("foto", arquivoFoto);
+      const resposta = await fetch("/api/reconhecer-foto", {
+        method: "POST",
+        body: formData,
+      });
+      const dados = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) throw new Error(dados.erro || "Não foi possível ler a foto.");
+
+      dadosConfiancaAtual = dados.confianca || 0;
+      preencherCampos(dados.campos);
+
+      const alertas = document.getElementById("foto-alertas");
+      if (dados.alertas?.length) {
+        alertas.innerHTML = dados.alertas.map((a) => `<div>• ${escapeHtml(a)}</div>`).join("");
+        alertas.classList.remove("oculto");
+      } else {
+        alertas.classList.add("oculto");
+      }
+      document.getElementById("foto-linhas-ocr").textContent = (dados.linhas_ocr || []).join("\n");
+
+      await usarCustoReal(dados.campos?.material, false);
+
+      if (!dados.campos?.peso_g) {
+        status.textContent = "Peso não encontrado — informe o peso (g) e clique em Recalcular.";
+        return;
+      }
+      await calcularFoto();
+    } catch (erro) {
+      status.textContent = "";
+      alert(erro.message);
+    } finally {
+      btnReconhecer.disabled = false;
+    }
+  }
+
+  async function calcularFoto() {
+    const pesoLido = parseFloat(document.getElementById("foto-peso-g").value);
+    const quantidade = parseInt(document.getElementById("foto-quantidade").value || "1", 10);
+    const pesoPorPeca = document.getElementById("foto-peso-por-peca").checked;
+    const precoKg = parseFloat(precoKgInput.value);
+
+    if (!(pesoLido > 0)) {
+      alert("Informe o peso da peça em gramas.");
+      return;
+    }
+    if (!(precoKg > 0)) {
+      await usarCustoReal(document.getElementById("foto-tipo").value, true);
+      if (!(parseFloat(precoKgInput.value) > 0)) {
+        alert("Informe o preço do quilo do filamento para calcular o valor da peça.");
+        return;
+      }
+    }
+
+    const pesoFinal = pesoPorPeca && quantidade > 1 ? pesoLido * quantidade : pesoLido;
+    const nomeBase = (arquivoFoto?.name || "Peça reconhecida por foto")
+      .replace(/\.[^.]+$/, "")
+      .replace(/[_-]+/g, " ")
+      .trim()
+      .slice(0, 80) || "Peça reconhecida por foto";
+
+    const corpo = {
+      nome: nomeBase,
+      peso_g: pesoFinal,
+      preco_kg: parseFloat(precoKgInput.value),
+      tipo: document.getElementById("foto-tipo").value,
+      diametro_mm: 1.75,
+      margem_lucro: parseFloat(document.getElementById("foto-margem").value || "100"),
+      tempo_horas: parseFloat(document.getElementById("foto-tempo-horas").value || "0") || 0,
+      potencia_w: 150,
+      custo_kwh: 0.85,
+      taxa_falha_pct: 5,
+      custos_adicionais: 0,
+    };
+
+    try {
+      const resultado = await api("/api/calcular", {
+        method: "POST",
+        body: JSON.stringify(corpo),
+      });
+      ultimoResultadoFoto = { ...corpo, ...resultado };
+      renderResultado(resultado, corpo.nome, "resultado-foto");
+      document.getElementById("acoes-resultado-foto").classList.remove("oculto");
+      status.textContent = "Valor calculado a partir da foto.";
+    } catch (erro) {
+      status.textContent = "";
+      alert(erro.message);
+    }
+  }
+
+  btnReconhecer?.addEventListener("click", analisarECalcular);
+  btnRecalcular?.addEventListener("click", calcularFoto);
+
+  btnPreencher?.addEventListener("click", () => {
+    const form = document.getElementById("form-calcular");
+    if (!form || !ultimoResultadoFoto) return;
+    const r = ultimoResultadoFoto;
+    form.querySelector('[name="nome"]').value = r.nome || "";
+    form.querySelector('[name="peso_g"]').value = r.peso_g;
+    form.querySelector('[name="preco_kg"]').value = r.preco_kg;
+    form.querySelector('[name="tipo"]').value = r.tipo;
+    form.querySelector('[name="margem_lucro"]').value = r.margem_lucro;
+    form.querySelector('[name="tempo_horas"]').value = r.tempo_horas || "";
+    form.querySelectorAll(".chip-margem").forEach((c) =>
+      c.classList.toggle("active", c.dataset.margem === String(r.margem_lucro))
+    );
+    document.getElementById("resultado").classList.add("oculto");
+    document.getElementById("acoes-resultado").classList.add("oculto");
+    ativarPainel("painel-fdm");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  ligarAcoesResultado({
+    btnSalvar: "btn-salvar-foto",
+    btnCopiar: "btn-copiar-whatsapp-foto",
+    btnImprimir: "btn-imprimir-foto",
+    acoes: "acoes-resultado-foto",
+    obterResultado: () => ultimoResultadoFoto,
+  });
 }

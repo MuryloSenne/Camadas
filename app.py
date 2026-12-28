@@ -7,9 +7,16 @@ from flask import Flask, Response, jsonify, render_template, request
 import calculadora
 import database
 import links_uteis
+import reconhecedor
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024
 database.init_db()
+
+
+@app.errorhandler(413)
+def arquivo_grande_demais(_exc):
+    return jsonify({"erro": "Arquivo muito grande. Envie uma imagem de até 10 MB."}), 413
 
 
 # ---------------------------------------------------------------- páginas
@@ -227,6 +234,26 @@ def api_apagar_compra(compra_id):
     if database.apagar_compra(compra_id):
         return jsonify({"ok": True})
     return jsonify({"erro": "Compra não encontrada."}), 404
+
+
+# ---------------------------------------------------------------- API: OCR de foto
+
+
+@app.post("/api/reconhecer-foto")
+def api_reconhecer_foto():
+    """Lê uma foto do fatiador/card de impressão e extrai os parâmetros via OCR local."""
+    foto = request.files.get("foto")
+    if foto is None or not foto.filename:
+        return jsonify({"erro": "Envie a foto no campo 'foto'."}), 400
+    try:
+        resultado = reconhecedor.analisar_imagem(foto.read())
+    except ValueError as exc:
+        return jsonify({"erro": str(exc)}), 400
+    except RuntimeError as exc:
+        return jsonify({"erro": str(exc)}), 503
+    if resultado.get("erro"):
+        return jsonify(resultado), 422
+    return jsonify(resultado)
 
 
 if __name__ == "__main__":

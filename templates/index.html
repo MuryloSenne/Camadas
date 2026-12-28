@@ -15,6 +15,7 @@
     <button type="button" class="subtab" data-painel="painel-resina">Resina (SLA / DLP)</button>
     <button type="button" class="subtab" data-painel="painel-comparador">Comparador de Filamentos</button>
     <button type="button" class="subtab" data-painel="painel-rolos">Meus Rolos</button>
+    <button type="button" class="subtab" data-painel="painel-foto">📷 Reconhecer Foto</button>
   </div>
 
   <!-- ======================== PAINEL 1: FDM ======================== -->
@@ -235,6 +236,133 @@
     </form>
     <div id="lista-rolos" style="margin-top: 20px;">
       <p class="muted">Carregando compras…</p>
+    </div>
+  </div>
+
+  <!-- ======================== PAINEL 5: RECONHECER FOTO (OCR) ======================== -->
+  <div id="painel-foto" class="painel-calc oculto">
+    <div class="foto-intro">
+      <div>
+        <h2>Reconhecer valores de uma foto</h2>
+        <p class="muted">
+          Envie a captura do fatiador ou o card do modelo (Bambu Studio, Orca, Cura, MakerWorld…).
+          A IA local lê camada, paredes, preenchimento, tempo, material e peso — e calcula o valor da peça.
+        </p>
+      </div>
+      <span class="foto-selo">OCR local · gratuito · sem chave de API</span>
+    </div>
+
+    <div id="foto-dropzone" class="foto-dropzone" role="button" tabindex="0" aria-label="Selecionar foto da impressão">
+      <input type="file" id="foto-input" accept="image/*" class="oculto">
+      <div id="foto-vazio" class="foto-vazio">
+        <div class="foto-icone" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <circle cx="8.5" cy="9.5" r="1.5"/>
+            <path d="M21 15l-5-5L5 20"/>
+          </svg>
+        </div>
+        <strong>Arraste a foto aqui ou clique para selecionar</strong>
+        <span class="muted">JPG, PNG ou WEBP até 10 MB · também pode colar com Ctrl+V</span>
+      </div>
+      <div id="foto-pre-visualizacao" class="foto-pre-visualizacao oculto">
+        <img id="foto-preview" alt="Prévia da foto enviada">
+        <div class="foto-pre-acoes">
+          <span id="foto-nome-arquivo" class="muted"></span>
+          <button type="button" id="btn-trocar-foto" class="btn ghost sm">Trocar foto</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row foto-config">
+      <label>
+        Preço do quilo do filamento (R$)
+        <input type="number" id="foto-preco-kg" min="0.01" step="0.01" placeholder="Ex.: 120">
+        <span class="dica-campo">Usa o custo real dos seus rolos quando cadastrado</span>
+      </label>
+      <label>
+        Margem de lucro desejada (%)
+        <input type="number" id="foto-margem" min="0" step="5" value="100">
+      </label>
+    </div>
+
+    <div class="foto-acoes">
+      <button type="button" id="btn-reconhecer" class="btn primary" disabled>🔍 Reconhecer e calcular valor</button>
+      <span id="foto-status" class="muted" aria-live="polite"></span>
+    </div>
+
+    <div id="foto-resultado-ocr" class="foto-resultado-ocr oculto">
+      <div class="foto-resultado-topo">
+        <div>
+          <h3>Valores reconhecidos</h3>
+          <p class="muted">Confira e ajuste qualquer campo antes de fechar o orçamento.</p>
+        </div>
+        <span id="foto-confianca" class="foto-confianca"></span>
+      </div>
+
+      <div id="foto-alertas" class="foto-alertas oculto"></div>
+
+      <div class="foto-campos-grid">
+        <label>
+          Peso da peça (g)
+          <input type="number" id="foto-peso-g" min="0.01" step="0.01" required>
+        </label>
+        <label>
+          Material
+          <select id="foto-tipo">
+            <option value="PLA">PLA</option>
+            <option value="PETG">PETG</option>
+            <option value="ABS">ABS</option>
+            <option value="TPU">TPU</option>
+            <option value="ASA">ASA</option>
+            <option value="NYLON">Nylon / PA</option>
+            <option value="PC">PC</option>
+            <option value="RESINA">Resina UV</option>
+          </select>
+        </label>
+        <label>
+          Tempo de impressão (h)
+          <input type="number" id="foto-tempo-horas" min="0" step="0.1">
+        </label>
+        <label>
+          Camada (mm)
+          <input type="number" id="foto-camada" min="0" step="0.01">
+        </label>
+        <label>
+          Paredes
+          <input type="number" id="foto-paredes" min="1" step="1">
+        </label>
+        <label>
+          Preenchimento (%)
+          <input type="number" id="foto-preenchimento" min="0" max="100" step="1">
+        </label>
+        <label>
+          Quantidade de peças
+          <input type="number" id="foto-quantidade" min="1" step="1" value="1">
+        </label>
+      </div>
+
+      <label class="foto-checkbox">
+        <input type="checkbox" id="foto-peso-por-peca">
+        O peso lido é por peça (multiplicar pela quantidade)
+      </label>
+
+      <div class="foto-recalcular">
+        <button type="button" id="btn-foto-recalcular" class="btn sm">Recalcular com os ajustes</button>
+        <button type="button" id="btn-foto-preencher" class="btn ghost sm">Enviar p/ calculadora FDM</button>
+      </div>
+
+      <details class="foto-texto-lido">
+        <summary>Ver texto capturado pelo OCR</summary>
+        <pre id="foto-linhas-ocr"></pre>
+      </details>
+    </div>
+
+    <div id="resultado-foto" class="resultado oculto"></div>
+    <div id="acoes-resultado-foto" class="acoes oculto">
+      <button id="btn-salvar-foto" class="btn primary">Salvar no histórico</button>
+      <button id="btn-copiar-whatsapp-foto" class="btn">Copiar orçamento (WhatsApp)</button>
+      <button id="btn-imprimir-foto" class="btn ghost">Imprimir / PDF</button>
     </div>
   </div>
 </section>
